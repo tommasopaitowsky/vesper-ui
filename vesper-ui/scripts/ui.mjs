@@ -1,6 +1,6 @@
 import {themeColors,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 /** Shared presentation: the preview and Foundry use the same markup and CSS. */
-export const VERSION = '0.7.3';
+export const VERSION = '0.7.4';
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 export function diceFormula(sides, amount = 1, modifier = 0) {

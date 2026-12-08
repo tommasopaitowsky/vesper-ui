@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.7.3.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.7.4.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,18 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Novità nella 0.7.4: modifica manuale delle iniziative
+
+Nel pannello **Combattimento**, il GM può cliccare il numero dell’iniziativa (o **—** se ancora vuota) accanto a ogni partecipante e scrivere il valore desiderato, mantenendo lo stile Vesper.
+
+- **Invio** oppure un clic fuori dal campo salva il valore. **Escape** annulla la modifica.
+- Sono validi zero, numeri negativi e decimali, anche con virgola italiana. Un campo vuoto rimuove il valore e ripristina **—**.
+- Il pulsante **Tira** continua a usare il tiro nativo. Una modifica manuale non tira dadi e non genera un tiro in chat.
+- La modifica funziona sia durante la preparazione sia a combattimento iniziato. Vesper usa [`Combat.setInitiative`](https://foundryvtt.com/api/v14/classes/foundry.documents.Combat.html#setinitiative), lasciando al sistema ordinamento e mantenimento del partecipante attualmente di turno.
+- L’editor conserva la bozza durante gli aggiornamenti del pannello. Se l’iniziativa è stata modificata nel frattempo, il salvataggio viene fermato: Escape recupera il valore aggiornato. In caso di errore puoi correggere o riprovare.
+
+La modifica manuale è riservata al GM. I giocatori continuano a vedere le iniziative accessibili e a tirare quelle dei propri personaggi con i permessi nativi. La funzione è integrata in Vesper e non richiede Easy Initiative; riguarda l’inserimento manuale richiesto, senza cambiare le regole del sistema di gioco.
 
 ## Novità nella 0.7.3: impostazioni a schede e inviti nativi
 
@@ -208,3 +220,5 @@ Codice, icone e ritratti vettoriali originali: MIT. Font inclusi: **Cormorant Ga
 I controlli della 0.7.1 usano veri eventi HTML5 di trascinamento nell’HUD, con destinazioni native simulate: personaggi in Storia e Tattica, creature non assegnate, cartelle e ricerca, oggetti sulle schede, diari e documenti nei compendi. Verificano anche il mantenimento dei dati aggiunti dal sistema, il trascinamento dall’immagine del token, i permessi aggiornati dopo il rendering e il clic ordinario per aprire la scheda.
 
 I controlli della 0.7.3 riproducono la forma delle API della build 14.371: il menu principale non contiene inviti e la sua voce world richiede il contesto MainMenu. Vesper usa invece gli stessi punti di ingresso del pannello Settings nativo. I test verificano le tre schede, la conservazione delle bozze, l’altezza del pannello su cinque schermi, il passaggio dal dialogo alle finestre native, la conferma di uscita, gli indirizzi locali/IPv4/IPv6, copia e verifica connessione, con API simulate.
+
+I controlli della 0.7.4 verificano inserimento manuale con Invio o perdita del focus, annullamento, zero, negativi, decimali, rimozione del valore, mancata generazione di tiri, errori e retry, aggiornamenti concorrenti, incontro cambiato o partecipante rimosso, blocco dei doppi invii, permessi GM/giocatore, ordinamento e turno corrente con API simulate, tre sistemi e tre dimensioni dello schermo. L’anteprima usa lo stesso editor.

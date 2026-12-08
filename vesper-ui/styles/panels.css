@@ -85,6 +85,11 @@
 .vesper-root .v-combatant-main .v-avatar{width:32px;height:32px}.vesper-root .v-combatant-main .v-person-text strong{font-size:16px;white-space:normal}
 .vesper-root .v-combatant-main .v-person-text small{font-size:8px}
 .vesper-root .v-initiative-value{font:400 22px/1.2 var(--v-serif);color:var(--v-accent);flex-shrink:0}
+.vesper-root button.v-initiative-value{min-width:28px;padding:3px 2px;border-bottom:1px dashed transparent;cursor:text}
+.vesper-root button.v-initiative-value:hover{border-color:var(--v-line)}
+.vesper-root .v-initiative-input{width:58px;min-width:0;height:32px;flex-shrink:0;padding:3px 4px;border:1px solid var(--v-accent);border-radius:3px;text-align:center;font:400 20px/1.2 var(--v-serif);background:rgba(var(--v-accent-rgb),.07);color:var(--v-text)}
+.vesper-root .v-initiative-input[aria-invalid=true]{border-color:#d39191}
+.vesper-root .v-combat-round>.v-initiative-guide{font-size:8px;line-height:1.6;margin-top:8px}
 .vesper-root .v-combat-command{font-size:10px;border:1px solid var(--v-line);border-radius:3px;padding:9px 10px;color:var(--v-accent)}
 .vesper-root .v-combat-roll{font-size:8px;padding:5px}.vesper-root .v-combat-controls{display:flex;flex-direction:column;gap:9px}
 .vesper-root .v-combat-remove{width:24px;height:24px;flex-shrink:0;padding:0;border-color:transparent;border-radius:3px;color:var(--v-muted)}

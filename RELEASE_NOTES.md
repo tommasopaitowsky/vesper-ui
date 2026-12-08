@@ -1,9 +1,7 @@
-# Vesper 0.7.3
+# Vesper 0.7.4
 
-Le impostazioni sono divise in Aspetto, Campagna (GM) e Sessione, in un pannello di altezza contenuta con scorrimento interno. Le schede supportano la tastiera e conservano le bozze della campagna durante la navigazione.
+Il GM può modificare a mano le iniziative direttamente nel pannello Combattimento: clic sul numero o sul trattino, inserimento del valore, Invio o clic fuori per salvare. Escape annulla. Sono supportati zero, negativi e decimali con punto o virgola; un campo vuoto rimuove l’iniziativa.
 
-In Impostazioni → Sessione, Link d’invito apre la finestra nativa di Foundry con indirizzi locali e Internet IPv4/IPv6, copia dei link e verifica della connessione. Il comando usa direttamente InvitationLinks, disponibile nel pannello Settings della build 14.371.
+L’aggiornamento usa Combat.setInitiative di Foundry e conserva ordinamento e gestione del turno del sistema. Il pulsante Tira rimane disponibile; la modifica manuale non tira dadi. L’editor conserva le bozze durante gli aggiornamenti, verifica valori cambiati nel frattempo e permette di riprovare dopo un errore. L’inserimento manuale è riservato al GM e non richiede Easy Initiative.
 
-Corretto Torna alla configurazione: ora chiama direttamente game.shutDown(), mantenendo il flusso di uscita nativo e la conferma quando altri utenti sono collegati. Logout e ritorno alla configurazione restano disponibili anche accanto all’ingranaggio. Le finestre native si aprono dopo la chiusura del pannello modale di Vesper.
-
-Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Riferimenti controllati nel codice della build; test automatici con API native simulate.
+Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Riferimento API controllato nel codice della build; test automatici con API simulate.

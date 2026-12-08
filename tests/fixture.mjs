@@ -140,6 +140,16 @@ if(params.has('combat')) {
     async previousTurn(){calls.combatActions.push('previous');this.turn=(this.turn-1+fighters.length)%fighters.length;await Hooks.call('updateCombat');},
     async rollAll(){calls.combatActions.push('roll-all');await Hooks.call('updateCombat');},
     async rollInitiative(ids){calls.combatActions.push(['initiative',...ids]);await Hooks.call('updateCombat');},
+    async setInitiative(id,value){
+      if(globalThis.failNextInitiativeSave){globalThis.failNextInitiativeSave=false;throw new Error('Salvataggio iniziativa non riuscito');}
+      if(globalThis.pauseInitiativeSave)await new Promise(resolve=>{globalThis.resumeInitiativeSave=resolve;});
+      const fighter=this.combatants.get(id);if(!fighter)throw new Error('Combatant not found');
+      const current=this.combatant?.id;fighter.initiative=value;
+      fighters.sort((a,b)=>(b.initiative??-Infinity)-(a.initiative??-Infinity)||a.name.localeCompare(b.name));
+      this.turn=Math.max(0,fighters.findIndex(fighter=>fighter.id===current));
+      calls.initiativeEdits||=[];calls.initiativeEdits.push({id,value});
+      await Hooks.call('updateCombatant',fighter);await Hooks.call('updateCombat',this);
+    },
     async deleteEmbeddedDocuments(type,ids){
       if(type!=='Combatant')throw new Error('Unexpected document type');
       if(globalThis.failNextCombatEdit){globalThis.failNextCombatEdit=false;throw new Error('Rimozione non riuscita');}

@@ -1,6 +1,7 @@
 import { element, icon, avatar } from './ui.mjs';
 import { difficultyCard } from './difficulty-ui.mjs';
 import { bindDocumentDrag } from './document-drag.mjs';
+import {parseInitiative} from './manual-initiative.mjs';
 
 const TABS = [
   ['actors', 'Personaggi', 'people'], ['journal', 'Diari', 'book'],
@@ -65,6 +66,8 @@ export function createWorkspace(root, adapter) {
   let encounterId;
   let disposed = false;
   let busy = false;
+  let initiativeEdit;
+  let renderingCombat=false;
   const errorMessage = error => adapter.notify?.(error.message || 'Impossibile completare l’operazione.');
   const empty = text => element('p', 'v-work-empty', text);
 
@@ -82,6 +85,7 @@ export function createWorkspace(root, adapter) {
   storyClose.addEventListener('click',closeStory,{signal});
 
   async function select(next, nextPack) {
+    initiativeEdit=undefined;
     tab = next; pack = nextPack; search.value = ''; limit = 100; show(); await refresh();
   }
 
@@ -173,25 +177,97 @@ export function createWorkspace(root, adapter) {
     return button;
   }
 
+  function focusInitiative(id,editor=false,selection){
+    queueMicrotask(()=>{
+      if(disposed||tab!=='combat')return;
+      if(editor?initiativeEdit?.id!==id:Boolean(initiativeEdit))return;
+      const row=content.querySelector(`[data-combatant-id="${CSS.escape(id)}"]`);
+      const target=row?.querySelector(editor?'.v-initiative-input':'button.v-initiative-value');
+      if(!target||target.disabled)return;
+      target.focus({preventScroll:true});
+      if(editor){if(selection)target.setSelectionRange(selection.start,selection.end);else target.select();}
+    });
+  }
+
+  async function saveInitiative(edit){
+    if(busy||initiativeEdit!==edit||edit.pending)return;
+    let value;
+    try{value=parseInitiative(edit.text);}
+    catch(error){
+      edit.error=error.message;errorMessage(error);
+      const input=content.querySelector('.v-initiative-input');input?.setAttribute('aria-invalid','true');if(input)input.title=error.message;focusInitiative(edit.id,true);return;
+    }
+    if(value===edit.original){initiativeEdit=undefined;await refresh();focusInitiative(edit.id);return;}
+    edit.pending=true;busy=true;panel.setAttribute('aria-busy','true');
+    for(const control of content.querySelectorAll('button,input'))control.disabled=true;
+    try{
+      await adapter.setInitiative(edit.combatId,edit.id,value,edit.original);
+      if(initiativeEdit===edit)initiativeEdit=undefined;
+    }catch(error){edit.error=error.message;errorMessage(error);}
+    finally{
+      edit.pending=false;busy=false;panel.removeAttribute('aria-busy');
+      if(!disposed){await refresh();focusInitiative(edit.id,initiativeEdit===edit);}
+    }
+  }
+
+  function initiativeControl(encounter,fighter){
+    const editable=encounter.canManage&&Boolean(adapter.setInitiative);
+    const editing=editable&&initiativeEdit?.combatId===encounter.id&&initiativeEdit.id===fighter.id;
+    if(editing){
+      const edit=initiativeEdit;
+      const hint='Invio o clic fuori per salvare · Escape per annullare · vuoto rimuove l’iniziativa';
+      const input=element('input','v-initiative-input');input.type='text';input.inputMode='decimal';input.value=edit.text;input.disabled=busy;
+      input.setAttribute('aria-label',`Iniziativa di ${fighter.name}`);input.setAttribute('aria-invalid',String(Boolean(edit.error)));
+      input.title=edit.error||hint;
+      input.addEventListener('input',()=>{edit.text=input.value;edit.error=undefined;input.title=hint;input.setAttribute('aria-invalid','false');},{signal});
+      input.addEventListener('keydown',async event=>{
+        if(!['Enter','Escape'].includes(event.key))return;
+        event.preventDefault();event.stopPropagation();
+        if(event.key==='Enter')await saveInitiative(edit);
+        else if(!edit.pending){initiativeEdit=undefined;await refresh();focusInitiative(fighter.id);}
+      },{signal});
+      input.addEventListener('blur',()=>{if(!renderingCombat&&input.isConnected&&initiativeEdit===edit&&!edit.pending)saveInitiative(edit);},{signal});
+      return input;
+    }
+    const control=element(editable?'button':'span','v-initiative-value',Number.isFinite(fighter.initiative)?String(fighter.initiative):'—');
+    control.setAttribute('aria-label',editable?`Modifica iniziativa di ${fighter.name}`:`Iniziativa ${fighter.initiative??'da tirare'}`);
+    if(editable){
+      control.type='button';control.disabled=busy;control.title=`Modifica iniziativa di ${fighter.name}`;
+      control.addEventListener('click',async()=>{
+        if(busy)return;
+        initiativeEdit={combatId:encounter.id,id:fighter.id,original:fighter.initiative??null,text:Number.isFinite(fighter.initiative)?String(fighter.initiative):''};
+        await refresh();focusInitiative(fighter.id,true);
+      },{signal});
+    }
+    return control;
+  }
+
   function renderCombat(encounter) {
+    renderingCombat=true;
+    try{
+    const focused=content.contains(document.activeElement)&&document.activeElement?.classList.contains('v-initiative-input');
+    const focusedValue=content.contains(document.activeElement)&&document.activeElement?.matches('button.v-initiative-value')?document.activeElement.closest('[data-combatant-id]')?.dataset.combatantId:null;
+    const selection=focused?{start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
+    if(initiativeEdit&&(!encounter?.canManage||encounter.id!==initiativeEdit.combatId||!encounter.combatants.some(fighter=>fighter.id===initiativeEdit.id)))initiativeEdit=undefined;
     content.replaceChildren(); panel.querySelector('.v-work-count').textContent = '';
     if (!encounter) { content.append(empty('Nessun incontro attivo.')); return; }
     const round = element('div', 'v-combat-round');
     round.append(element('span', 'v-eyebrow', encounter.started ? 'IN CORSO' : 'PREPARAZIONE'), element('strong', '', encounter.started ? `Round ${encounter.round}` : 'L’incontro ha inizio'));
     round.append(element('p', '', encounter.started ? encounter.currentName ? `Turno di ${encounter.currentName}` : 'Turno in corso' : 'Tira le iniziative, poi avvia il combattimento.'));
+    if(encounter.canManage&&adapter.setInitiative)round.append(element('p','v-initiative-guide','Clicca un’iniziativa per modificarla. Invio salva · Escape annulla.'));
     content.append(round);
     if (encounter.difficulty) content.append(difficultyCard(encounter.difficulty));
     const list = element('ol', 'v-combat-list');
     for (const fighter of encounter.combatants) {
       const row = element('li', `v-combatant${fighter.current ? ' is-current' : ''}${fighter.defeated ? ' is-defeated' : ''}`);
+      row.dataset.combatantId=fighter.id;
       if (fighter.current) row.setAttribute('aria-current', 'true');
       const main = element('button', 'v-combatant-main'); main.type = 'button'; main.disabled = !fighter.canOpen || busy;
       const image = element('span', 'v-avatar'); avatar(image, fighter.image, fighter.name);
       const text = element('span', 'v-person-text'); text.append(element('strong', '', fighter.name), element('small', '', fighter.defeated ? 'Fuori combattimento' : fighter.hidden ? 'Nascosto ai giocatori' : fighter.current ? 'Turno corrente' : 'In attesa'));
       main.append(image, text); main.addEventListener('click', async () => { try { await adapter.combatAction('sheet', fighter.id); } catch (error) { errorMessage(error); } }, { signal });
       row.append(main);
-      const initiative = element('span', 'v-initiative-value', Number.isFinite(fighter.initiative) ? String(fighter.initiative) : '—');
-      initiative.setAttribute('aria-label', `Iniziativa ${fighter.initiative ?? 'da tirare'}`); row.append(initiative);
+      row.append(initiativeControl(encounter,fighter));
       if (fighter.canRoll) {
         const roll = command('Tira', 'initiative', fighter.id, 'v-combat-roll'); roll.title = `Tira iniziativa per ${fighter.name}`; roll.setAttribute('aria-label', roll.title); row.append(roll);
       }
@@ -203,6 +279,8 @@ export function createWorkspace(root, adapter) {
     }
     if (!encounter.combatants.length) list.append(empty('Nessun partecipante visibile.'));
     content.append(list);
+    if(focused&&initiativeEdit)focusInitiative(initiativeEdit.id,true,selection);
+    else if(focusedValue)focusInitiative(focusedValue);
     if (encounter.canManage) {
       const controls = element('div', 'v-combat-controls');
       controls.append(command('Tira iniziative', 'roll-all'));
@@ -214,6 +292,7 @@ export function createWorkspace(root, adapter) {
       controls.append(command('Cancella incontro','cancel',undefined,'v-combat-cancel',encounter.id));
       content.append(controls);
     }
+    }finally{renderingCombat=false;}
   }
 
   async function refresh() {
@@ -225,6 +304,7 @@ export function createWorkspace(root, adapter) {
     combatButton.hidden = !encounter;
     // A new encounter gets its own tab without switching Story to Tactical.
     if (newId !== encounterId) {
+      initiativeEdit=undefined;
       if(root.classList.contains('show-story-library')&&!root.classList.contains('is-tactical'))tab='journal';
       else if (newId) tab = 'combat'; else if (tab === 'combat') tab = 'actors';
       pack = undefined; search.value = ''; encounterId = newId;

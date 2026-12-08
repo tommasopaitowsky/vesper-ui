@@ -4,6 +4,7 @@ import { calculateDifficulty } from '../vesper-ui/scripts/difficulty.mjs';
 import { difficultyCard } from '../vesper-ui/scripts/difficulty-ui.mjs';
 import {createScenePreview} from '../vesper-ui/scripts/scene-preview.mjs';
 import {createLevelPicker} from '../vesper-ui/scripts/levels.mjs';
+import {parseInitiative} from '../vesper-ui/scripts/manual-initiative.mjs';
 
 const root = createHUD({ preview: true,editableCampaign:true });
 document.body.append(root);
@@ -203,6 +204,13 @@ const workspace = createWorkspace(root, {
     controls.detail(entry.name,tab==='journal'?'Una luna spezzata incisa nella pietra. Sotto il sigillo, una frase quasi cancellata: «La luce ricorda chi siamo stati».':'Un oggetto antico, un frammento di storia ancora da raccontare.',pack?'DAL COMPENDIO':tab==='journal'?'IL DIARIO DEL MONDO':'OGGETTI');
   },
   combat:()=>demoCombat?{...demoCombat,difficulty:calculateDifficulty([5,5,5],2300),currentName:demoCombat.started?demoCombat.combatants[demoCombat.turn]?.name:undefined,combatants:demoCombat.combatants.map((fighter,index)=>({...fighter,current:demoCombat.started&&index===demoCombat.turn}))}:null,
+  async setInitiative(combatId,id,value,expected){
+    if(demoCombat?.id!==combatId)throw new Error('L’incontro è cambiato.');
+    const fighters=demoCombat.combatants,fighter=fighters.find(fighter=>fighter.id===id);
+    if(!fighter||(fighter.initiative??null)!==expected)throw new Error('L’iniziativa è cambiata. Premi Escape e riprova.');
+    const current=fighters[demoCombat.turn]?.id;fighter.initiative=parseInitiative(value);
+    fighters.sort((a,b)=>(b.initiative??-Infinity)-(a.initiative??-Infinity));demoCombat.turn=Math.max(0,fighters.findIndex(fighter=>fighter.id===current));
+  },
   async combatAction(action,id,combatId){
     if(!demoCombat)return;
     if((action==='remove'||action==='cancel')&&combatId!==demoCombat.id)throw new Error('L’incontro è cambiato.');

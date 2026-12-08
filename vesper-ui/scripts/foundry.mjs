@@ -15,6 +15,7 @@ import {applyNativeAppearance,clearNativeAppearance,DEFAULT_BACKGROUND,DEFAULT_A
 import {createSceneActions,sceneCommand} from './scene-actions.mjs';
 import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.mjs';
 import {createSessionActions,sessionAvailability,sessionCommand} from './session-actions.mjs';
+import {setManualInitiative} from './manual-initiative.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -436,6 +437,7 @@ async function mount() {
     workspace = createWorkspace(hud, {
       folderStateKey:`${ID}.folders.${game.world.id}.${game.user.id}`,
       list:catalogue, open:openCatalogue, dragData:(tab,id,packId) => documentDragData(game,tab,id,packId), combat:combatSnapshot, combatAction,
+      setInitiative:(combatId,combatantId,value,expected)=>setManualInitiative(game,{combatId,combatantId,value,expected}),
       notify:message => presentation?.notify(message),
       native:tab => nativeTab(directoryMap[tab])
     });
