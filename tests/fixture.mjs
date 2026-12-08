@@ -36,7 +36,17 @@ function scene(id,name,{active=false,navigation=true,allowed=true}={}){return {
   }else canvas.level=this.availableLevels?.values().next().value||null;
   calls.sceneView=id;canvas.scene=this;await Hooks.call('canvasReady');
  },
- async activate(){calls.sceneActivate=id;canvas.scene=this;await Hooks.call('canvasReady');}
+ async activate(options={}){
+  if(globalThis.failNextSceneCommand){globalThis.failNextSceneCommand=false;throw new Error('Comando scena non riuscito');}
+  calls.sceneActivate=id;calls.sceneActivateOptions=options;
+  for(const entry of game.scenes.contents)entry.active=entry.id===id;
+  canvas.scene=this;canvas.level=options.viewOptions?.level?[...this.availableLevels].find(level=>level.id===options.viewOptions.level):this.availableLevels?.values().next().value||null;
+  await Hooks.call('updateScene',this);await Hooks.call('canvasReady');return this;
+ },
+ pullUsers(users,options={}){
+  if(globalThis.failNextSceneCommand){globalThis.failNextSceneCommand=false;throw new Error('Comando scena non riuscito');}
+  calls.scenePulls||=[];calls.scenePulls.push({scene:id,users:users.contents.map(user=>user.id),options});
+ }
 };}
 const visibleScene=scene('public','Public Forest',{active:true});
 function message(id,{visible=true,readable=true,text='Public text',alias='Visible Hero',rolls=[],whisper=[],blind=false,actorId='hero'}={}) {
@@ -60,14 +70,19 @@ globalThis.game={
   scenes:collection([visibleScene,scene('next','Next Scene'),scene('secret','SECRET_SCENE_NAME',{allowed:false}),scene('off-nav','OFF_NAV_SCENE_NAME',{navigation:false})]),
   messages:collection(messages),
   settings:{
-    register(namespace,key,config){registrations.set(key,config);settings.set(key,config.default);},
+    register(namespace,key,config){
+      registrations.set(key,config);let value=config.default;
+      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent'].includes(key)){try{value=JSON.parse(localStorage.getItem(`fixture.setting.${key}`))??value;}catch{}}
+      settings.set(key,value);
+    },
     get(namespace,key){return namespace==='core'?'gmroll':settings.get(key);},
     async set(namespace,key,value){
       // Exercise callbacks while a settings getter can still return the old value.
-      const beforeCache=params.has('settings-before-cache')&&['campaignTitle','campaignTagline','autoTactical'].includes(key);
+      const beforeCache=params.has('settings-before-cache')&&['campaignTitle','campaignTagline','autoTactical','palette','customBackground','customAccent'].includes(key);
       const changed=settings.get(key)!==value;
       if(beforeCache&&changed)await registrations.get(key)?.onChange?.(value);
       settings.set(key,value);
+      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent'].includes(key))localStorage.setItem(`fixture.setting.${key}`,JSON.stringify(value));
       if(!beforeCache&&changed)await registrations.get(key)?.onChange?.(value);
       return value;
     }

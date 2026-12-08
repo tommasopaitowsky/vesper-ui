@@ -119,7 +119,7 @@ const artifact = name => path.resolve(__dirname, '../artifacts', name);
     assert.equal(await fixture.locator('[data-field=die-label]').innerText(),'D10');assert.match(await fixture.locator('[data-field=scene-list]').innerText(),/SECRET_SCENE_NAME/);
     await fixture.getByRole('button',{name:/Next Scene/}).click();assert.equal(await fixture.evaluate(()=>calls.sceneActivate),undefined);await fixture.getByRole('button',{name:'Mostra al gruppo',exact:true}).click();assert.equal(await fixture.evaluate(()=>calls.sceneActivate),'next');
     await fixture.goto(`${base}/tests/fixture.html?combat=1`,{waitUntil:'networkidle'});await fixture.waitForFunction(()=>window.fixtureReady);
-    assert.equal(await fixture.locator('.v-workspace').isVisible(),true,'An existing populated encounter opens Tactical mode');await fixture.locator('[data-mode=tactical]').click();
+    assert.equal(await fixture.locator('.v-workspace').isVisible(),false,'An existing populated encounter preserves Story mode at load');await fixture.locator('[data-mode=tactical]').click();
     assert.match(await fixture.locator('.v-combat-round').innerText(),/Round 2/);assert.ok(!(await fixture.locator('.v-combat-list').innerText()).includes('SECRET_COMBATANT_NAME'));
     assert.equal(await fixture.getByRole('button',{name:'Prossimo →',exact:true}).count(),0);
     assert.equal(await fixture.getByRole('button',{name:'Tira iniziativa per Visible Foe',exact:true}).count(),0);

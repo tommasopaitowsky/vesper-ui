@@ -159,7 +159,7 @@ function systemDialog() {
 
 const controls=wirePresentation(root,{
   mode:updateMode,
-  appearance(key,value){appearance[key]=value;save('appearance',appearance);},
+  appearance(key,value){appearance[({customBackground:'background',customAccent:'accent'})[key]||key]=value;save('appearance',appearance);},
   notes(text){setText(root,'notes-state',save('notes',text)?'Salvato su questo dispositivo.':'Salvataggio non disponibile in questo browser.');},
   campaign(value){Object.assign(campaign,value);save('campaign',campaign);setCampaign(root,campaign.title,campaign.tagline);},
   roll,

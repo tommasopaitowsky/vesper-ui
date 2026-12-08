@@ -22,7 +22,7 @@ export function createPlayTools(root,{snapshot,activate,ready=()=>true,notify}){
   const panel=element('nav','v-play-tools');panel.setAttribute('role','toolbar');panel.setAttribute('aria-label','Controlli token');root.append(panel);
   let busy=false;
   function refresh(){
-    const groups=snapshot();const tactical=root.classList.contains('is-tactical');panel.hidden=!tactical||!groups.length;root.classList.toggle('has-play-tools',!panel.hidden);
+    const groups=snapshot();panel.hidden=!groups.length;root.classList.toggle('has-play-tools',!panel.hidden);
     if(panel.hidden)return;
     const focus=document.activeElement?.dataset?.playTool;
     panel.replaceChildren();

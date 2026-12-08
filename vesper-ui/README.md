@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.6.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.7.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -24,9 +24,18 @@ Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’install
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
 
+## Novità nella 0.7.0
+
+- **Controlli token anche in Storia**: selezione, bersagli e righello restano sopra la chat in entrambe le modalità.
+- **Scelta di avvio rispettata**: un combattimento già presente non forza più Tattica al caricamento del mondo, al cambio di scena o riattivando Vesper. Il primo token di un nuovo incontro continua ad aprire temporaneamente Tattica; questo passaggio automatico non riscrive la preferenza di modalità salvata con il selettore Storia / Tattica.
+- **Tavolozza Personalizzato**, nell’ingranaggio di Vesper: scegli **Sfondo** e **Accento** con i selettori colore. I colori sono personali per client e vengono ricordati; i tre preset restano disponibili e passare a un preset conserva i tuoi colori per quando torni a Personalizzato. Il testo si adatta a sfondi chiari o scuri. Colori applicati a pannelli, chat, finestre e schede tematizzate. Le impostazioni native del modulo consentono anche di inserire colori esadecimali.
+- **Comandi GM accanto al titolo della mappa**: **Attiva scena** rende attiva la scena visualizzata; **Richiama tutti (Pull everyone)** porta gli utenti alla scena e al livello correnti con l’API nativa [`Scene.pullUsers`](https://foundryvtt.com/api/v14/classes/foundry.documents.Scene.html#pullusers). Quest’ultimo comando non attiva la scena. La dicitura **Anteprima GM / Attiva** indica lo stato corrente; i pulsanti restano disponibili anche chiudendo la galleria.
+
+L’apertura di una mappa dalla galleria e il cambio di livello continuano a essere viste locali del GM: il gruppo viene coinvolto soltanto dai relativi comandi espliciti. I pulsanti di attivazione e richiamo non compaiono ai giocatori.
+
 ## Correzione nella 0.6.1: tre icone sopra la chat
 
-La finestra flottante degli strumenti è sostituita da una barra compatta sulla sinistra, sopra la chat, con soltanto tre icone: **selezione token**, **bersagli** e **misura distanza**. Le icone mantengono lo stile Vesper, mostrano il nome al passaggio del mouse e indicano lo strumento attivo. Usano ancora i controlli nativi di Foundry e i relativi permessi. La barra è disponibile in Tattica anche quando la chat è nascosta; in Storia scompare.
+La finestra flottante degli strumenti è sostituita da una barra compatta sulla sinistra, sopra la chat, con soltanto tre icone: **selezione token**, **bersagli** e **misura distanza**. Le icone mantengono lo stile Vesper, mostrano il nome al passaggio del mouse e indicano lo strumento attivo. Usano ancora i controlli nativi di Foundry e i relativi permessi. Dalla 0.7.0 la barra è disponibile sia in Storia sia in Tattica, anche quando la chat è nascosta.
 
 Non ci sono più trascinamento, intestazione o pulsante nella barra inferiore per la vecchia finestra. Chat completa e pulsanti dei sistemi restano accessibili. Il campo di compatibilità del manifesto è aggiornato a **verified 14**.
 
@@ -54,7 +63,7 @@ Nelle scene con più livelli nativi di Foundry 14, il GM trova un selettore cent
 
 Il cambio usa [`Scene.view({level})`](https://foundryvtt.com/api/v14/interfaces/foundry.documents.types.SceneViewOptions.html) e [`Scene.availableLevels`](https://foundryvtt.com/api/v14/classes/foundry.documents.Scene.html#availablelevels): riguarda **soltanto la vista del GM su quel client** e lascia a Foundry la gestione di nebbia, visibilità, token e transizioni. Non attiva la scena per il gruppo. L’integrazione riguarda i livelli nativi della generazione 14.
 
-Quando il **primo token entra nel combattimento corrente**, anche durante la preparazione e prima dei tiri di iniziativa, Vesper passa a **Tattica** e apre il pannello Combattimento. Il cambio funziona anche entrando in un mondo con un incontro già popolato o selezionando un altro incontro corrente. Un incontro vuoto non cambia la modalità. Il comportamento si applica ai client GM e giocatore che hanno accesso all’incontro; i partecipanti nascosti continuano a rispettare i filtri del pannello.
+Quando il **primo token entra nel combattimento corrente**, anche durante la preparazione e prima dei tiri di iniziativa, Vesper passa temporaneamente a **Tattica** e apre il pannello Combattimento. Un incontro vuoto non cambia la modalità. Il comportamento si applica ai client GM e giocatore che hanno accesso all’incontro; i partecipanti nascosti continuano a rispettare i filtri del pannello. Dalla 0.7.0 il caricamento del mondo e la visualizzazione di un incontro già presente rispettano la preferenza manuale, senza forzare Tattica.
 
 Dopo il passaggio automatico puoi tornare liberamente a Storia: aggiunte successive, iniziative e cambi di turno non forzano nuovamente Tattica. Se togli tutti i partecipanti e poi aggiungi un nuovo primo token, il passaggio si ripete. La fine del combattimento lascia la modalità scelta. Il modulo non si riattiva se lo hai disabilitato con Alt+V.
 
@@ -115,7 +124,7 @@ Le etichette sono una stima del budget dell’incontro: non simulano risorse, ta
 
 - Usa come sfondo il canvas della scena corrente: immagini, video e mappe restano gestiti da Foundry.
 - Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, compagnia, galleria scorrevole delle scene e barra dei comandi.
-- Offre **Oro antico**, **Verde occulto** e **Neon**, selezionabili in ogni sistema. Le preferenze sono locali al client.
+- Offre **Oro antico**, **Verde occulto**, **Neon** e **Personalizzato** con sfondo e accento a scelta, selezionabili in ogni sistema. Le preferenze sono locali al client.
 - In modalità **Storia** lascia spazio alla scena. **Tattica** aggiunge la colonna integrata di Vesper, la chat completa e le tre icone degli strumenti essenziali; le barre originali restano nascoste in entrambe le modalità. Per gli strumenti avanzati, le macro e la navigazione originale premi **Alt+V**. Le scorciatoie native del canvas restano gestite da Foundry.
 - In Storia il pulsante dei pannelli apre il Journal; in Tattica mostra o nasconde la colonna integrata. Audio e gestione completa aprono finestre native separate.
 - In Storia riepiloga gli ultimi 30 messaggi visibili. Il collegamento sotto ogni riepilogo apre una finestra della chat nativa. In Tattica la chat completa è già integrata nel pannello, con carte e pulsanti del sistema.
@@ -154,6 +163,8 @@ Gli adattamenti delle schede sono applicati alle finestre native di D&D, Cthulhu
 ## Verifiche svolte
 
 L’anteprima e il modulo condividono componenti HTML, stili e interazioni. I controlli automatici nel browser verificano il funzionamento dell’anteprima su quattro dimensioni dello schermo, il caricamento locale dei font, messaggi, dadi, appunti, tavolozze e scorciatoie.
+
+I controlli della 0.7.0 verificano le preferenze di modalità dopo il ricaricamento con un fight esistente, il passaggio temporaneo al primo token, i controlli in Storia, i colori personalizzati e i preset, il salvataggio dei colori, la leggibilità su sfondi chiari, la separazione fra attivazione e richiamo sul livello corrente, il mantenimento dell’anteprima, i permessi GM e l’impaginazione dei pulsanti accanto al titolo.
 
 I controlli della 0.5.1 verificano rimozione singola e dell’ultimo partecipante, cancellazione dell’incontro in preparazione e in corso, conferma e rinuncia, mantenimento degli attori, permessi GM, errori e nuovi tentativi, cambio di incontro durante la conferma e disposizione dei pulsanti su tre dimensioni dello schermo.
 

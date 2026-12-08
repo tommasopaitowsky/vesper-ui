@@ -11,6 +11,8 @@ import {createCombatModeController} from './combat-mode.mjs';
 import {manageCombat} from './combat-management.mjs';
 import {createNativeChat} from './native-chat.mjs';
 import {createPlayTools,nativeToolSnapshot,activateNativeTool} from './play-tools.mjs';
+import {applyNativeAppearance,clearNativeAppearance,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
+import {createSceneActions,sceneCommand} from './scene-actions.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -25,6 +27,8 @@ let levelPicker;
 let combatMode;
 let nativeChat;
 let playTools;
+let sceneActions;
+let appearanceValues;
 const windowApps=new WeakMap();
 const get = key => game.settings.get(ID, key);
 const contents = collection => collection?.contents ?? [];
@@ -65,10 +69,11 @@ function sheetsChanged(){
   for(const node of document.querySelectorAll('.application,.app'))decorateWindow(windowApps.get(node)||{},node);
 }
 
-function appearance() {
-  const palette = get('palette');
-  if (hud) applyAppearance(hud, { palette, scale: get('scale'), vignette: get('vignette') });
-  document.body.dataset.vesperPalette = palette;
+function appearance(changes) {
+  if(!appearanceValues||!changes)appearanceValues={palette:get('palette'),scale:get('scale'),vignette:get('vignette'),background:get('customBackground'),accent:get('customAccent')};
+  if(changes)Object.assign(appearanceValues,changes);
+  if(!hud)return;
+  applyAppearance(hud,appearanceValues);applyNativeAppearance(document.body,appearanceValues);
 }
 
 function mode(value) {
@@ -104,8 +109,8 @@ async function viewLevel(sceneId,id){
   if(![...scene.availableLevels].some(level=>level.id===id))throw new Error('Questo livello non è più disponibile.');
   await scene.view({level:id});
 }
-function syncCombatMode(force=false,allow){
-  return combatMode?.refresh({force,allow}).catch(error=>{console.warn('Vesper | Unable to open Tactical mode.',error);presentation?.notify('Impossibile aprire automaticamente Tattica. Usa il selettore Storia / Tattica.');});
+function syncCombatMode(force=false,allow,observe=false){
+  return combatMode?.refresh({force,allow,observe}).catch(error=>{console.warn('Vesper | Unable to open Tactical mode.',error);presentation?.notify('Impossibile aprire automaticamente Tattica. Usa il selettore Storia / Tattica.');});
 }
 
 const directoryMap = { actors:'actors', journal:'journal', items:'items', packs:'compendium', combat:'combat' };
@@ -351,13 +356,14 @@ function unmount() {
   ++messageRevision;
   nativeChat?.dispose();nativeChat=undefined;
   playTools?.dispose();playTools=undefined;
+  sceneActions?.dispose();sceneActions=undefined;
   workspace?.dispose(); workspace = undefined;
   scenePreview?.dispose();scenePreview=undefined;
   levelPicker?.dispose();levelPicker=undefined;
   presentation?.dispose(); presentation = undefined;
   hud?.remove(); hud = undefined;
   document.body.classList.remove('vesper-enabled', 'vesper-story', 'vesper-native-open');
-  delete document.body.dataset.vesperPalette;
+  clearNativeAppearance(document.body);
   document.querySelectorAll('.vesper-window').forEach(node => node.classList.remove('vesper-window'));
   document.querySelectorAll('.vesper-document-sheet').forEach(clearSheetTheme);
   document.querySelectorAll('[data-vesper-initiative]').forEach(node=>{const title=node.querySelector('.window-title');if(title&&node.dataset.vesperOriginalTitle!==undefined)title.textContent=node.dataset.vesperOriginalTitle;node.querySelector('.v-initiative-subject')?.remove();delete node.dataset.vesperInitiative;delete node.dataset.vesperOriginalTitle;});
@@ -380,7 +386,7 @@ async function mount() {
     setText(hud, 'die-label', `D${die}`);
     presentation = wirePresentation(hud, {
       appearance: (key, value) => game.settings.set(ID, key, value),
-      mode: value => game.settings.set(ID, 'mode', value),
+      async mode(value){await game.settings.set(ID,'mode',value);mode(value);},
       async message(text) {
         // Native parser preserves /roll, whispers, roll modes and system commands.
         const result = await ui.chat.processMessage(text);
@@ -429,8 +435,12 @@ async function mount() {
       activate:async(control,tool,event)=>{if(canvas?.ready===false)throw new Error('Attendi che la mappa sia pronta.');await activateNativeTool(ui.controls,control,tool,event);},
       notify:message=>presentation?.notify(message)
     });
+    sceneActions=createSceneActions(hud,{
+      snapshot:()=>game.user.isGM&&canvas?.scene?{sceneId:canvas.scene.id,active:canvas.scene.active,ready:canvas.ready!==false}:null,
+      command:(action,id)=>sceneCommand(game,canvas,action,id),notify:message=>presentation?.notify(message)
+    });
     for (const node of document.querySelectorAll('.application,.app')) decorateWindow(windowApps.get(node)||{}, node);
-    party(); scenes(); await messages(); refreshThreat();await syncCombatMode(true);
+    party(); scenes(); await messages(); refreshThreat();await syncCombatMode(false,undefined,true);
   } catch (error) {
     console.error('Vesper | Unable to initialize the interface.', error);
     unmount(); ui.notifications.error('Vesper non si è avviato. L’interfaccia originale è stata ripristinata.');
@@ -440,9 +450,11 @@ async function mount() {
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
   register('enabled', { name:'VESPER.Enabled', hint:'VESPER.EnabledHint', scope:'client', config:true, type:Boolean, default:true, onChange: value => value ? mount() : unmount() });
-  register('palette', { name:'VESPER.Palette', hint:'VESPER.PaletteHint', scope:'client', config:true, type:String, choices:{gold:'VESPER.Gold',occult:'VESPER.Occult',neon:'VESPER.Neon'}, default:'gold', onChange:appearance });
-  register('scale', { name:'VESPER.Scale', scope:'client', config:true, type:Number, range:{min:1,max:1.3,step:.05}, default:1, onChange:appearance });
-  register('vignette', { name:'VESPER.Vignette', scope:'client', config:true, type:Number, range:{min:0,max:.9,step:.05}, default:.65, onChange:appearance });
+  register('palette', { name:'VESPER.Palette', hint:'VESPER.PaletteHint', scope:'client', config:true, type:String, choices:{gold:'VESPER.Gold',occult:'VESPER.Occult',neon:'VESPER.Neon',custom:'Personalizzato'}, default:'gold', onChange:palette=>appearance({palette}) });
+  register('customBackground',{name:'Colore di sfondo personalizzato',hint:'Colore esadecimale, ad esempio #142120. Usato dalla tavolozza Personalizzato.',scope:'client',config:true,type:String,default:DEFAULT_BACKGROUND,onChange:background=>appearance({background})});
+  register('customAccent',{name:'Colore di accento personalizzato',hint:'Colore esadecimale, ad esempio #d0b782. Usato dalla tavolozza Personalizzato.',scope:'client',config:true,type:String,default:DEFAULT_ACCENT,onChange:accent=>appearance({accent})});
+  register('scale', { name:'VESPER.Scale', scope:'client', config:true, type:Number, range:{min:1,max:1.3,step:.05}, default:1, onChange:scale=>appearance({scale}) });
+  register('vignette', { name:'VESPER.Vignette', scope:'client', config:true, type:Number, range:{min:0,max:.9,step:.05}, default:.65, onChange:vignette=>appearance({vignette}) });
   register('mode', { scope:'client', config:false, type:String, default:'story', choices:{story:'Storia',tactical:'Tattica'}, onChange:mode });
   register('campaignTitle',{name:'Nome della campagna',hint:'Lascia vuoto per usare il nome del mondo.',scope:'world',config:true,type:String,default:'',onChange:title=>campaign({title})});
   register('campaignTagline',{name:'Oneliner della campagna',scope:'world',config:true,type:String,default:'Una storia da vivere, insieme.',onChange:tagline=>campaign({tagline})});
@@ -457,8 +469,6 @@ Hooks.once('init', () => {
 Hooks.once('ready', async () => {
   combatMode=createCombatModeController({combat:()=>game.combat,enabled:()=>Boolean(hud&&get('autoTactical')),activate:async()=>{
     hud.classList.remove('is-immersed','hide-workspace');
-    await game.settings.set(ID,'mode','tactical');
-    if(!hud)return;
     mode('tactical');await workspace?.select('combat');
   }});
   installInitiativeContext({Combatant:CONFIG.Combatant?.documentClass,Actor:CONFIG.Actor?.documentClass});
@@ -475,7 +485,9 @@ for (const hook of ['createUser','updateUser','deleteUser','userConnected','upda
 for (const hook of ['canvasReady','createScene','updateScene','deleteScene']) Hooks.on(hook, scenes);
 for(const hook of ['canvasReady','createLevel','updateLevel','deleteLevel','updateScene'])Hooks.on(hook,()=>levelPicker?.refresh());
 Hooks.on('canvasTearDown',()=>levelPicker?.hide());
-for(const hook of ['canvasReady','createCombat','updateCombat','deleteCombat','createCombatant','deleteCombatant'])Hooks.on(hook,()=>syncCombatMode());
+for(const hook of ['createCombat','deleteCombat','createCombatant','deleteCombatant'])Hooks.on(hook,()=>syncCombatMode());
+for(const hook of ['canvasReady','updateCombat'])Hooks.on(hook,()=>syncCombatMode(false,undefined,true));
+for(const hook of ['canvasReady','canvasTearDown','updateScene','updateLevel','updateUser'])Hooks.on(hook,()=>sceneActions?.refresh());
 for (const hook of ['renderApplicationV2','renderApplication']) Hooks.on(hook, decorateWindow);
 Hooks.on('renderChatLog',()=>nativeChat?.refresh());
 for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','updateUser'])Hooks.on(hook,()=>playTools?.refresh());

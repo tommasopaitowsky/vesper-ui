@@ -8,7 +8,7 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
  const errors=[];
  try{
   const page=await browser.newPage({viewport:{width:1440,height:960}});page.on('pageerror',error=>errors.push(error.message));
-  const open=async query=>{await page.goto(`${base}/tests/fixture.html?${query}`,{waitUntil:'networkidle'});await page.waitForFunction(()=>window.fixtureReady);};
+  const open=async query=>{await page.goto(`${base}/tests/fixture.html?${query}`,{waitUntil:'networkidle'});await page.waitForFunction(()=>window.fixtureReady);await page.locator('[data-mode=tactical]').click();};
   const cancel=page.locator('.v-workspace').getByRole('button',{name:'Cancella incontro',exact:true});
   const dialog=page.locator('.fixture-confirm');
   const settle=async()=>{

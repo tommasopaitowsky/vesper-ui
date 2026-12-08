@@ -46,7 +46,7 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
   await page.evaluate(async()=>{canvas.ready=false;await Hooks.call('canvasTearDown');});assert.equal(await tools.getByRole('button',{name:'Seleziona token',exact:true}).isDisabled(),true);
   await page.evaluate(async()=>{canvas.ready=true;await Hooks.call('canvasReady');});assert.equal(await tools.getByRole('button',{name:'Seleziona token',exact:true}).isEnabled(),true);
   await page.screenshot({path:path.resolve(__dirname,'../artifacts/vesper-061-compact-tools.png'),fullPage:true});
-  await page.setViewportSize({width:390,height:844});await page.locator('[data-mode=story]').click();assert.equal(await tools.isVisible(),false);await page.locator('[data-mode=tactical]').click();assert.equal(await tools.isVisible(),true);
+  await page.setViewportSize({width:390,height:844});await page.locator('[data-mode=story]').click();assert.equal(await tools.isVisible(),true);await page.locator('[data-mode=tactical]').click();assert.equal(await tools.isVisible(),true);
   await page.locator('.v-dock [data-action=journal]').click();assert.equal(await chat.isVisible(),true,'Complete chat remains accessible on mobile');
   await page.locator('.v-dock [data-action=native]').click();assert.equal(await chat.isVisible(),false,'Opening tactical panels on mobile clears space for them');
   assert.equal(await tools.isVisible(),true,'Token controls remain available while chat is hidden');

@@ -1,5 +1,6 @@
+import {themeColors,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 /** Shared presentation: the preview and Foundry use the same markup and CSS. */
-export const VERSION = '0.6.1';
+export const VERSION = '0.7.0';
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 export function diceFormula(sides, amount = 1, modifier = 0) {
@@ -13,6 +14,7 @@ export const icons = {
   cursor: '<path d="m5 3 14 9-7 1-3 7L5 3Z M12 13l5 7"/>',
   target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4 M12 18v4 M2 12h4 M18 12h4"/>',
   ruler: '<path d="m3 16 13-13 5 5L8 21l-5-5Z M6 13l2 2 M9 10l3 3 M12 7l2 2 M15 4l3 3"/>',
+  pull: '<circle cx="8" cy="7" r="3"/><path d="M2 19v-2a6 6 0 0 1 11-3 M16 4a3 3 0 0 1 0 6 M18 14v8 m-4-4 4 4 4-4"/>',
   folder: '<path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11H3Z"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   swords: '<path d="m4 3 12 12 3 1 2 4-4-2-1-3L4 3Zm16 0L8 15l-3 1-2 4 4-2 1-3L20 3ZM5 12l7 7m7-7-7 7"/>',
@@ -87,6 +89,10 @@ export function createHUD({ preview = false, editableCampaign = false } = {}) {
     <dialog class="v-dialog v-settings" aria-labelledby="v-settings-title"><div class="v-dialog-heading"><div><p class="v-eyebrow">A TUA IMMAGINE</p><h2 id="v-settings-title">L’atmosfera della storia</h2></div><button class="v-icon-button" data-action="close-dialog" aria-label="Chiudi preferenze">${icon('close')}</button></div><p class="v-dialog-intro">Piccole scelte, un mondo diverso.</p><div class="v-section-title"><h3>Tavolozza</h3><span aria-hidden="true">◇</span></div><div class="v-palette-options"><button data-palette="gold" aria-pressed="true"><i></i>Oro antico<small>Calore, mistero e avventura</small></button><button data-palette="occult" aria-pressed="false"><i></i>Verde occulto<small>Segreti oltre il velo</small></button><button data-palette="neon" aria-pressed="false"><i></i>Neon<small>La città dopo mezzanotte</small></button></div><label class="v-range-label" for="v-text-scale">Dimensione del testo <output data-field="scale-value">100%</output></label><input id="v-text-scale" type="range" min="1" max="1.3" step="0.05" value="1"><label class="v-range-label" for="v-vignette">Sfumature laterali <output data-field="vignette-value">65%</output></label><input id="v-vignette" type="range" min="0" max="0.9" step="0.05" value="0.65"><div class="v-dialog-footnote">${icon('diamond')}<span>Le preferenze riguardano solo la tua interfaccia.</span></div>${preview ? '' : `<button class="v-text-button" data-action="disable">${icon('exit')}Ripristina l’interfaccia di Foundry</button>`}</dialog>
     <dialog class="v-dialog v-detail" aria-labelledby="v-detail-title"><div class="v-dialog-heading"><div><p class="v-eyebrow" data-field="detail-kicker">VESPER · CINEMATIC UI</p><h2 id="v-detail-title" data-field="detail-title"></h2></div><button class="v-icon-button" data-action="close-dialog" aria-label="Chiudi dettaglio">${icon('close')}</button></div><div data-field="detail-body"></div></dialog>
     <div class="v-toast" role="status" aria-live="polite" hidden></div>`;
+  const customPalette=element('button');customPalette.type='button';customPalette.dataset.palette='custom';customPalette.setAttribute('aria-pressed','false');customPalette.innerHTML='<i></i>Personalizzato<small>Scegli sfondo e accento</small>';root.querySelector('.v-palette-options').append(customPalette);
+  const customColors=element('fieldset','v-custom-colors');customColors.hidden=true;
+  customColors.innerHTML='<legend>Colori personali</legend><label for="v-background-color">Sfondo<input id="v-background-color" type="color" value="#142120"><output data-field="background-hex">#142120</output></label><label for="v-accent-color">Accento<input id="v-accent-color" type="color" value="#d0b782"><output data-field="accent-hex">#d0b782</output></label>';
+  root.querySelector('.v-palette-options').after(customColors);
   if(editableCampaign) {
     const form=element('form','v-campaign-settings');
     form.innerHTML=`<div class="v-section-title"><h3>La campagna</h3><span aria-hidden="true">◇</span></div><label for="v-campaign-title">Nome della campagna<input id="v-campaign-title" maxlength="160" placeholder="Nome del mondo"></label><label for="v-campaign-tagline">Una frase per la tua storia<input id="v-campaign-tagline" maxlength="240" placeholder="Oneliner personalizzata"></label><button type="submit" class="v-text-button">Salva campagna</button><p class="v-muted">Nome e frase sono condivisi con il gruppo.</p>`;
@@ -174,8 +180,16 @@ export function messageCard({ name, time, text, flavor, total, formula, private:
   return card;
 }
 
-export function applyAppearance(root, { palette, scale, vignette }) {
+export function applyAppearance(root, { palette, scale, vignette,background,accent }) {
   if (palette) root.dataset.palette = palette;
+  if(background!==undefined)root.dataset.customBackground=themeColors({background}).background;
+  if(accent!==undefined)root.dataset.customAccent=themeColors({accent}).customAccent;
+  const colors=themeColors({palette:root.dataset.palette,background:root.dataset.customBackground||DEFAULT_BACKGROUND,accent:root.dataset.customAccent||DEFAULT_ACCENT});
+  const properties={'--v-accent':colors.accent,'--v-accent-rgb':colors.accentRGB,'--v-bg-rgb':colors.bgRGB,'--v-ink':colors.background,'--v-text':colors.text,'--v-muted':colors.muted,'--v-faint':colors.faint};
+  for(const [name,value]of Object.entries(properties)){if(root.dataset.palette==='custom')root.style.setProperty(name,value);else root.style.removeProperty(name);}
+  root.querySelector('.v-custom-colors').hidden=root.dataset.palette!=='custom';
+  root.querySelector('#v-background-color').value=colors.background;root.querySelector('#v-accent-color').value=colors.customAccent;
+  setText(root,'background-hex',colors.background);setText(root,'accent-hex',colors.customAccent);
   if (scale !== undefined) {
     root.style.setProperty('--v-text-scale', String(scale));
     root.querySelector('#v-text-scale').value = scale;
@@ -310,6 +324,10 @@ export function wirePresentation(root, callbacks = {}) {
     finally { submit.disabled = false; }
   }, { signal });
   root.querySelector('#v-notes').addEventListener('input', event => callbacks.notes?.(event.target.value), { signal });
+  for(const [id,key,property]of [['v-background-color','customBackground','background'],['v-accent-color','customAccent','accent']])root.querySelector(`#${id}`).addEventListener('change',async event=>{
+    applyAppearance(root,{[property]:event.target.value});
+    try{await callbacks.appearance?.(key,event.target.value);}catch(error){notify(error.message||'Impossibile salvare il colore.');}
+  },{signal});
   root.querySelector('.v-campaign-settings')?.addEventListener('submit',async event=>{
     event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;
     try {await callbacks.campaign?.({title:root.querySelector('#v-campaign-title').value.trim(),tagline:root.querySelector('#v-campaign-tagline').value.trim()});notify('Campagna aggiornata.');}

@@ -1,7 +1,9 @@
-# Vesper 0.6.1
+# Vesper 0.7.0
 
-La finestra flottante degli strumenti è sostituita da tre icone compatte sulla sinistra, sopra la chat: selezione token, bersagli e misura distanza. Le icone mantengono i controlli nativi e i permessi di Foundry.
+I controlli token sono disponibili anche in Storia. Il caricamento del mondo rispetta la modalità scelta manualmente, anche con un combattimento già attivo; il passaggio automatico al primo token resta temporaneo.
 
-Il manifesto dichiara ora la compatibilità **verified 14**. La versione di riferimento resta Foundry VTT 14.371.
+La tavolozza Personalizzato aggiunge selettori per sfondo e accento, mantenendo i preset esistenti. I colori sono salvati per client e il testo si adatta a sfondi chiari o scuri.
 
-Chat completa, pulsanti dei sistemi e altre funzioni delle versioni precedenti restano disponibili. Test automatici con API simulate, inclusi i controlli della barra su quattro dimensioni dello schermo.
+Accanto al titolo della mappa, il GM trova Attiva scena e Richiama tutti (Pull everyone) sulla scena e sul livello correnti. L’apertura dalla galleria resta un’anteprima locale; richiamare tutti non attiva automaticamente la scena.
+
+Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Test automatici con API simulate.
