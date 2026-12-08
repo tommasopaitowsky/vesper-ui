@@ -221,21 +221,27 @@ game.logOut=async function(){
  if(globalThis.failNextSessionAction){globalThis.failNextSessionAction=false;throw new Error('Uscita non riuscita');}
  calls.sessionActions||=[];calls.sessionActions.push('logout');calls.notesSavedAtLogout=calls.journalWrites.length;
 };
-game.shutDown=async function(){calls.sessionActions||=[];calls.sessionActions.push('setup');};
-const sessionMenuItems={
- invite:{enabled:()=>game.user.isGM,label:'GAME.InvitationLinks',onClick:async event=>{
-  calls.sessionActions||=[];calls.sessionActions.push('invite');calls.invitationPointer=event instanceof PointerEvent;
-  const node=document.createElement('section');node.className='application fixture-invitations';
-  node.innerHTML='<header class="window-header"><h2 class="window-title">Native invitation links</h2><button aria-label="Chiudi inviti">×</button></header><div class="window-content"><input readonly value="https://native-foundry.example/join"></div>';
-  node.querySelector('button').onclick=()=>node.remove();document.body.append(node);await Hooks.call('renderApplicationV2',{},node);
- }},
- logout:{enabled:true,label:'GAME.LogOut',onClick:()=>game.logOut()},
- setup:{enabled:()=>game.user.isGM,label:'GAME.ReturnSetup',onClick:async()=>{
-  if(await DialogV2.confirm({window:{title:'Native return to setup'},content:'Termina il mondo attivo per tutti i giocatori.',no:{label:'Resta nel mondo',default:true},yes:{label:'Torna al setup'}}))return game.shutDown();
- }}
+game.shutDown=async function(){
+ if(!game.user.isGM&&!game.data?.isAdmin)throw new Error('Only a Gamemaster or server Administrator may shut down the world');
+ if(game.users.contents.some(user=>user.active&&user.id!==game.user.id)){
+  if(!await DialogV2.confirm({window:{title:'Native return to setup'},content:'Termina il mondo attivo per tutti i giocatori.',no:{label:'Resta nel mondo',default:true},yes:{label:'Torna al setup'}}))return;
+ }
+ calls.sessionActions||=[];calls.sessionActions.push('setup');
 };
-ui.menu={get items(){return Object.fromEntries(Object.entries(sessionMenuItems).filter(([,item])=>typeof item.enabled==='function'?item.enabled():item.enabled));}};
-globalThis.foundry={applications:{api:{ApplicationV2,DialogV2}},dice:{Roll:class {constructor(formula){this.formula=formula;}async evaluate(){if(globalThis.failNextRoll){globalThis.failNextRoll=false;throw new Error('Tiro non riuscito');}return this;}async toMessage(data,options){calls.rolls.push({formula:this.formula,data,options});}}}};
+// Match the actual v14 menu: invitations are in Settings, and world.onClick needs a MainMenu receiver.
+ui.menu={items:{logout:{label:'MENU.Logout',enabled:true,onClick:()=>game.logOut()},world:{label:'GAME.ReturnSetup',enabled:()=>game.user.isGM,onClick:function(){this.close();return game.shutDown();}}}};
+class InvitationLinks {
+ async render(options){
+  calls.sessionActions||=[];calls.sessionActions.push('invite');calls.invitationOptions=options;
+  const node=document.createElement('section');node.className='application fixture-invitations';
+  node.innerHTML='<header class="window-header"><h2 class="window-title">Native invitation links</h2><button aria-label="Chiudi inviti">×</button></header><div class="window-content"><label>Locale<input readonly value="http://192.168.10.5:30000"></label><label>Internet IPv4<input readonly value="https://native-foundry.example/join"></label><label>Internet IPv6<input readonly value="https://[2001:db8::1]:30000"></label><button data-native-copy>Copia</button><button data-native-refresh>Ricontrolla connessione</button></div>';
+  node.querySelector('[aria-label="Chiudi inviti"]').onclick=()=>node.remove();
+  node.querySelector('[data-native-copy]').onclick=()=>{calls.copiedNativeLink=true;};
+  node.querySelector('[data-native-refresh]').onclick=()=>{calls.recheckedNativeLink=true;};
+  document.body.append(node);await Hooks.call('renderApplicationV2',{},node);return this;
+ }
+}
+globalThis.foundry={applications:{api:{ApplicationV2,DialogV2},sidebar:{apps:{InvitationLinks}}},dice:{Roll:class {constructor(formula){this.formula=formula;}async evaluate(){if(globalThis.failNextRoll){globalThis.failNextRoll=false;throw new Error('Tiro non riuscito');}return this;}async toMessage(data,options){calls.rolls.push({formula:this.formula,data,options});}}}};
 let noteDatabase;try{noteDatabase=JSON.parse(localStorage.getItem('fixture.server.notes')||'{}');}catch{noteDatabase={};}
 const persistNotes=()=>localStorage.setItem('fixture.server.notes',JSON.stringify(noteDatabase));
 function personalEntry(owner){

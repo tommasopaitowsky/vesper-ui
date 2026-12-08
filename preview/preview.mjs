@@ -19,7 +19,7 @@ const campaign=read('campaign',{title:'Le cronache di Eldhollow',tagline:'Ogni s
 root.querySelector('#v-notes').value = read('notes', 'Il simbolo sulla porta: una luna spezzata.\n\nDorian riconosce il sigillo, ma non vuole parlarne.');
 setText(root,'notes-state','Anteprima · appunti conservati in questo browser.');
 const scenePreview=createScenePreview(root);
-const worldsButton=element('button','v-text-button','Esplora D&D, Cthulhu e Cyberpunk');worldsButton.dataset.action='worlds';root.querySelector('.v-settings').append(worldsButton);
+const worldsButton=element('button','v-text-button','Esplora D&D, Cthulhu e Cyberpunk');worldsButton.dataset.action='worlds';root.querySelector('[data-settings-panel=session]').append(worldsButton);
 
 const people = [
   { name:'Elara Moonwhisper',subtitle:'Elfa · Ranger delle ombre',image:portrait('elara'),active:true,description:'Custode dei sentieri dimenticati. Segue le tracce di una promessa fatta molti inverni fa.' },

@@ -10,7 +10,7 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
   const page=await browser.newPage({viewport:{width:1440,height:960}});page.on('pageerror',error=>errors.push(error.message));
   await page.goto(`${base}/tests/fixture.html?gm=1&many-scenes=1`,{waitUntil:'networkidle'});await page.waitForFunction(()=>window.fixtureReady);
   assert.equal(await page.locator('[data-field=campaign-title]').innerText(),'Fixture campaign');
-  await page.locator('.v-masthead [data-action=settings]').click();
+  await page.locator('.v-masthead [data-action=settings]').click();await page.getByRole('tab',{name:'Campagna',exact:true}).click();
   const title='Le cronache degli ultimi viandanti e del regno dimenticato oltre le montagne del nord';
   await page.locator('#v-campaign-title').fill(title);await page.locator('#v-campaign-tagline').fill('Nessuna storia è perduta finché qualcuno la ricorda.');
   await page.locator('.v-campaign-settings button').click();await page.keyboard.press('Escape');

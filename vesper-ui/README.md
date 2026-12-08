@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.7.2.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.7.3.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,20 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Novità nella 0.7.3: impostazioni a schede e inviti nativi
+
+L’ingranaggio apre un pannello di dimensioni contenute con tre schede:
+
+- **Aspetto**: preset, colori personali, dimensione del testo e sfumature laterali.
+- **Campagna**, per il GM: nome e oneliner, con il pulsante di salvataggio.
+- **Sessione**: **Link d’invito**, logout, ritorno alla configurazione e ripristino dell’interfaccia originale. I comandi riservati al GM non compaiono ai giocatori.
+
+Il pannello mantiene un’altezza massima di 600 px, ridotta sugli schermi più bassi, e scorre soltanto nella sezione interna. Le schede si usano anche con frecce, Home ed End; cambiare scheda conserva le modifiche ancora da salvare alla campagna. I giocatori hanno Aspetto e Sessione.
+
+**Link d’invito**, in **Impostazioni → Sessione**, apre direttamente la finestra nativa `foundry.applications.sidebar.apps.InvitationLinks`. Sono disponibili gli indirizzi locali e Internet IPv4/IPv6 forniti dal server, i controlli per mostrarli o copiarli e la verifica della connessione di Foundry. La finestra impostazioni di Vesper si chiude prima dell’apertura, per lasciare accessibili i controlli nativi.
+
+**Torna alla configurazione** usa direttamente [`game.shutDown()`](https://foundryvtt.com/api/v14/classes/foundry.Game.html#shutdown), come il pannello nativo: il GM termina il mondo per tutti e Foundry chiede conferma quando altri utenti sono collegati. **Logout** usa `game.logOut()`. Le due scorciatoie rimangono accanto all’ingranaggio e sono disponibili anche nella scheda Sessione.
 
 ## Novità nella 0.7.2: personaggi dei giocatori e comandi di sessione
 
@@ -192,3 +206,5 @@ Un ambiente con API simulate di Foundry v14 verifica filtri per messaggi e scene
 Codice, icone e ritratti vettoriali originali: MIT. Font inclusi: **Cormorant Garamond** e **Manrope**, SIL Open Font License; le licenze complete sono in `assets/fonts/`. Nessun asset dell’interfaccia di Alchemy è incluso.
 
 I controlli della 0.7.1 usano veri eventi HTML5 di trascinamento nell’HUD, con destinazioni native simulate: personaggi in Storia e Tattica, creature non assegnate, cartelle e ricerca, oggetti sulle schede, diari e documenti nei compendi. Verificano anche il mantenimento dei dati aggiunti dal sistema, il trascinamento dall’immagine del token, i permessi aggiornati dopo il rendering e il clic ordinario per aprire la scheda.
+
+I controlli della 0.7.3 riproducono la forma delle API della build 14.371: il menu principale non contiene inviti e la sua voce world richiede il contesto MainMenu. Vesper usa invece gli stessi punti di ingresso del pannello Settings nativo. I test verificano le tre schede, la conservazione delle bozze, l’altezza del pannello su cinque schermi, il passaggio dal dialogo alle finestre native, la conferma di uscita, gli indirizzi locali/IPv4/IPv6, copia e verifica connessione, con API simulate.

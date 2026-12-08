@@ -14,7 +14,7 @@ import {createPlayTools,nativeToolSnapshot,activateNativeTool} from './play-tool
 import {applyNativeAppearance,clearNativeAppearance,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 import {createSceneActions,sceneCommand} from './scene-actions.mjs';
 import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.mjs';
-import {createSessionActions} from './session-actions.mjs';
+import {createSessionActions,sessionAvailability,sessionCommand} from './session-actions.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -451,9 +451,9 @@ async function mount() {
       snapshot:()=>game.user.isGM&&canvas?.scene?{sceneId:canvas.scene.id,active:canvas.scene.active,ready:canvas.ready!==false}:null,
       command:(action,id)=>sceneCommand(game,canvas,action,id),notify:message=>presentation?.notify(message)
     });
-    const mainMenu=ui.menu || new foundry.applications.ui.MainMenu();
     sessionActions=createSessionActions(hud,{
-      menu:()=>mainMenu,isGM:()=>game.user.isGM,beforeLeave:()=>notes.flush(),notify:message=>presentation?.notify(message)
+      available:()=>sessionAvailability(game,foundry),command:action=>sessionCommand(game,foundry,action),
+      beforeLeave:()=>notes.flush(),notify:message=>presentation?.notify(message)
     });
     for (const node of document.querySelectorAll('.application,.app')) decorateWindow(windowApps.get(node)||{}, node);
     party(); scenes(); await messages(); refreshThreat();await syncCombatMode(false,undefined,true);

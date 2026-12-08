@@ -1,6 +1,6 @@
 import {themeColors,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 /** Shared presentation: the preview and Foundry use the same markup and CSS. */
-export const VERSION = '0.7.2';
+export const VERSION = '0.7.3';
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 export function diceFormula(sides, amount = 1, modifier = 0) {
@@ -88,7 +88,7 @@ export function createHUD({ preview = false, editableCampaign = false } = {}) {
     </footer>
     <div class="v-edition">VESPER <span>·</span> ${VERSION} <span class="v-edition-line"></span> CINEMATIC UI</div><div class="v-shortcuts"><kbd>H</kbd> Immersione<span>·</span><kbd>${preview ? 'ESC' : 'ALT V'}</kbd> ${preview ? 'Chiudi pannelli' : 'Ripristina Foundry'}</div>
     <button class="v-wake v-icon-button" data-action="immersion" aria-label="Mostra interfaccia" title="Mostra interfaccia · H">${icon('eye')}</button>
-    <dialog class="v-dialog v-settings" aria-labelledby="v-settings-title"><div class="v-dialog-heading"><div><p class="v-eyebrow">A TUA IMMAGINE</p><h2 id="v-settings-title">L’atmosfera della storia</h2></div><button class="v-icon-button" data-action="close-dialog" aria-label="Chiudi preferenze">${icon('close')}</button></div><p class="v-dialog-intro">Piccole scelte, un mondo diverso.</p><div class="v-section-title"><h3>Tavolozza</h3><span aria-hidden="true">◇</span></div><div class="v-palette-options"><button data-palette="gold" aria-pressed="true"><i></i>Oro antico<small>Calore, mistero e avventura</small></button><button data-palette="occult" aria-pressed="false"><i></i>Verde occulto<small>Segreti oltre il velo</small></button><button data-palette="neon" aria-pressed="false"><i></i>Neon<small>La città dopo mezzanotte</small></button></div><label class="v-range-label" for="v-text-scale">Dimensione del testo <output data-field="scale-value">100%</output></label><input id="v-text-scale" type="range" min="1" max="1.3" step="0.05" value="1"><label class="v-range-label" for="v-vignette">Sfumature laterali <output data-field="vignette-value">65%</output></label><input id="v-vignette" type="range" min="0" max="0.9" step="0.05" value="0.65"><div class="v-dialog-footnote">${icon('diamond')}<span>Le preferenze riguardano solo la tua interfaccia.</span></div>${preview ? '' : `<button class="v-text-button" data-action="disable">${icon('exit')}Ripristina l’interfaccia di Foundry</button>`}</dialog>
+    <dialog class="v-dialog v-settings" aria-labelledby="v-settings-title"><div class="v-dialog-heading"><div><p class="v-eyebrow">A TUA IMMAGINE</p><h2 id="v-settings-title">Impostazioni</h2></div><button class="v-icon-button" data-action="close-dialog" aria-label="Chiudi preferenze">${icon('close')}</button></div><p class="v-dialog-intro">Piccole scelte, un mondo diverso.</p><div class="v-section-title"><h3>Tavolozza</h3><span aria-hidden="true">◇</span></div><div class="v-palette-options"><button data-palette="gold" aria-pressed="true"><i></i>Oro antico<small>Calore, mistero e avventura</small></button><button data-palette="occult" aria-pressed="false"><i></i>Verde occulto<small>Segreti oltre il velo</small></button><button data-palette="neon" aria-pressed="false"><i></i>Neon<small>La città dopo mezzanotte</small></button></div><label class="v-range-label" for="v-text-scale">Dimensione del testo <output data-field="scale-value">100%</output></label><input id="v-text-scale" type="range" min="1" max="1.3" step="0.05" value="1"><label class="v-range-label" for="v-vignette">Sfumature laterali <output data-field="vignette-value">65%</output></label><input id="v-vignette" type="range" min="0" max="0.9" step="0.05" value="0.65"><div class="v-dialog-footnote">${icon('diamond')}<span>Le preferenze riguardano solo la tua interfaccia.</span></div>${preview ? '' : `<button class="v-text-button" data-action="disable">${icon('exit')}Ripristina l’interfaccia di Foundry</button>`}</dialog>
     <dialog class="v-dialog v-detail" aria-labelledby="v-detail-title"><div class="v-dialog-heading"><div><p class="v-eyebrow" data-field="detail-kicker">VESPER · CINEMATIC UI</p><h2 id="v-detail-title" data-field="detail-title"></h2></div><button class="v-icon-button" data-action="close-dialog" aria-label="Chiudi dettaglio">${icon('close')}</button></div><div data-field="detail-body"></div></dialog>
     <div class="v-toast" role="status" aria-live="polite" hidden></div>`;
   const customPalette=element('button');customPalette.type='button';customPalette.dataset.palette='custom';customPalette.setAttribute('aria-pressed','false');customPalette.innerHTML='<i></i>Personalizzato<small>Scegli sfondo e accento</small>';root.querySelector('.v-palette-options').append(customPalette);
@@ -100,7 +100,41 @@ export function createHUD({ preview = false, editableCampaign = false } = {}) {
     form.innerHTML=`<div class="v-section-title"><h3>La campagna</h3><span aria-hidden="true">◇</span></div><label for="v-campaign-title">Nome della campagna<input id="v-campaign-title" maxlength="160" placeholder="Nome del mondo"></label><label for="v-campaign-tagline">Una frase per la tua storia<input id="v-campaign-tagline" maxlength="240" placeholder="Oneliner personalizzata"></label><button type="submit" class="v-text-button">Salva campagna</button><p class="v-muted">Nome e frase sono condivisi con il gruppo.</p>`;
     root.querySelector('.v-settings').append(form);
   }
+  const settings=root.querySelector('.v-settings');
+  const heading=settings.querySelector('.v-dialog-heading'),intro=settings.querySelector('.v-dialog-intro');
+  const campaignForm=settings.querySelector('.v-campaign-settings'),disable=settings.querySelector('[data-action=disable]');
+  const tabs=element('nav','v-settings-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Sezioni delle impostazioni');
+  const body=element('div','v-settings-body');
+  const sections=[['appearance','Aspetto'],...(editableCampaign?[['campaign','Campagna']]:[]),['session','Sessione']];
+  for(const [id,label] of sections){
+    const tab=element('button','',label);tab.type='button';tab.id=`v-settings-tab-${id}`;tab.dataset.settingsTab=id;
+    tab.setAttribute('role','tab');tab.setAttribute('aria-controls',`v-settings-panel-${id}`);tabs.append(tab);
+    const panel=element('section','v-settings-panel');panel.id=`v-settings-panel-${id}`;panel.dataset.settingsPanel=id;
+    panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);body.append(panel);
+  }
+  const appearancePanel=body.querySelector('[data-settings-panel=appearance]');
+  for(const child of [...settings.children])if(![heading,intro,campaignForm,disable].includes(child))appearancePanel.append(child);
+  if(campaignForm)body.querySelector('[data-settings-panel=campaign]').append(campaignForm);
+  const sessionPanel=body.querySelector('[data-settings-panel=session]');
+  sessionPanel.append(element('p','v-settings-description',preview?'Anteprima delle funzioni di sessione. Nel modulo trovi gli inviti e i comandi di accesso di Foundry.':'Inviti e accesso alla sessione di gioco.'));
+  sessionPanel.append(element('div','v-settings-session-actions'));
+  if(disable)sessionPanel.append(disable);
+  settings.replaceChildren(heading,intro,tabs,body);
+  setSettingsTab(root,'appearance');
   return root;
+}
+
+export function setSettingsTab(root,id,focus=false){
+  const settings=root.querySelector('.v-settings');
+  const target=settings.querySelector(`[data-settings-tab="${id}"]`);
+  if(!target)return;
+  settings.dataset.section=id;
+  for(const tab of settings.querySelectorAll('[data-settings-tab]')){
+    const active=tab===target;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+  }
+  for(const panel of settings.querySelectorAll('[data-settings-panel]'))panel.hidden=panel.dataset.settingsPanel!==id;
+  settings.querySelector('.v-settings-body').scrollTop=0;
+  if(focus)target.focus();
 }
 
 export function field(root, name) { return root.querySelector(`[data-field="${name}"]`); }
@@ -287,6 +321,7 @@ export function wirePresentation(root, callbacks = {}) {
     const button = event.target.closest('button, a[data-action]');
     if (!button) return;
     if (button.matches('a')) event.preventDefault();
+    if (button.dataset.settingsTab) {setSettingsTab(root,button.dataset.settingsTab);return;}
     if (button.dataset.tab) { setTab(button.dataset.tab); return; }
     if (button.dataset.mode) { setMode(root, button.dataset.mode); await callbacks.mode?.(button.dataset.mode); return; }
     if (button.dataset.palette) { applyAppearance(root, { palette: button.dataset.palette }); await callbacks.appearance?.('palette', button.dataset.palette); return; }
@@ -307,6 +342,12 @@ export function wirePresentation(root, callbacks = {}) {
       default: if (action) await callbacks.action?.(action, { detail, notify, button });
     }
   }, { signal });
+  root.querySelector('.v-settings-tabs').addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    const tabs=[...root.querySelectorAll('[data-settings-tab]')];const current=tabs.indexOf(event.target);if(current<0)return;
+    event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(current+(event.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
+    setSettingsTab(root,tabs[next].dataset.settingsTab,true);
+  },{signal});
   root.querySelector('.v-tabs').addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault(); const tab = event.key === 'Home' ? 'journal' : event.key === 'End' ? 'notes' : (event.target.dataset.tab === 'journal' ? 'notes' : 'journal');

@@ -1,6 +1,6 @@
 {
   "name": "vesper-workspace",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "private": true,
   "description": "Development preview and checks for the Vesper Foundry module",
   "scripts": {

@@ -56,7 +56,7 @@ const artifact = name => path.resolve(__dirname, '../artifacts', name);
     await page.getByRole('tab',{name:'Compendi',exact:true}).click();await page.getByRole('button',{name:/Creature del vecchio regno/}).click();assert.match(await page.locator('.v-work-entry').innerText(),/custode/);
     await page.locator('[data-mode=story]').click();
     assert.equal(await page.locator('.v-workspace').isVisible(),false);
-    await page.locator('.v-masthead [data-action=settings]').click();await page.locator('[data-action=worlds]').click();await page.getByRole('button',{name:'Cyberpunk',exact:true}).click();
+    await page.locator('.v-masthead [data-action=settings]').click();await page.getByRole('tab',{name:'Sessione',exact:true}).click();await page.locator('[data-action=worlds]').click();await page.getByRole('button',{name:'Cyberpunk',exact:true}).click();
     assert.equal(await page.locator('[data-field=die-label]').innerText(),'D10');assert.match(await page.locator('h1').innerText(),/Night City/);
     await page.screenshot({path:artifact('vesper-neon.png'),fullPage:true});
     for (const [width,height] of [[390,844],[768,1024],[1920,1080]]) {

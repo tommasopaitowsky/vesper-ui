@@ -1,7 +1,9 @@
-# Vesper 0.7.2
+# Vesper 0.7.3
 
-In Storia compaiono solo i personaggi dei giocatori: assegnati a un account giocatore o con permesso Owner per almeno un giocatore, anche offline. Le icone dei token e il trascinamento restano disponibili; PNG e creature senza un proprietario giocatore rimangono nel catalogo completo di Tattica.
+Le impostazioni sono divise in Aspetto, Campagna (GM) e Sessione, in un pannello di altezza contenuta con scorrimento interno. Le schede supportano la tastiera e conservano le bozze della campagna durante la navigazione.
 
-Accanto alle impostazioni trovi Link d’invito, Logout e Torna alla configurazione. I comandi usano le azioni del menu nativo di Foundry 14 e ne conservano finestre, conferme e permessi. Tornare alla configurazione termina il mondo per tutti, con il normale flusso del GM. Prima dell’uscita Vesper tenta il salvataggio degli appunti; sui display piccoli le icone occupano due righe.
+In Impostazioni → Sessione, Link d’invito apre la finestra nativa di Foundry con indirizzi locali e Internet IPv4/IPv6, copia dei link e verifica della connessione. Il comando usa direttamente InvitationLinks, disponibile nel pannello Settings della build 14.371.
 
-Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Test automatici con API native simulate.
+Corretto Torna alla configurazione: ora chiama direttamente game.shutDown(), mantenendo il flusso di uscita nativo e la conferma quando altri utenti sono collegati. Logout e ritorno alla configurazione restano disponibili anche accanto all’ingranaggio. Le finestre native si aprono dopo la chiusura del pannello modale di Vesper.
+
+Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Riferimenti controllati nel codice della build; test automatici con API native simulate.

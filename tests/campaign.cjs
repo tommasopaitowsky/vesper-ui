@@ -14,7 +14,7 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
    const tagline=page.locator('[data-field=campaign-tagline]');
    const title=page.locator('[data-field=campaign-title]');
    // Save just the oneliner: the unchanged title must not be needed to refresh it.
-   await page.locator('.v-masthead [data-action=settings]').click();
+   await page.locator('.v-masthead [data-action=settings]').click();await page.getByRole('tab',{name:'Campagna',exact:true}).click();
    await page.locator('#v-campaign-tagline').fill('La notte custodisce il nostro segreto.');
    await page.locator('.v-campaign-settings button').click();
    await page.waitForFunction(()=>!document.querySelector('.v-campaign-settings button').disabled);
