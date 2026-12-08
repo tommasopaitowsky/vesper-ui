@@ -1,0 +1,35 @@
+name: Publish Foundry release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build module and update manifest
+        shell: bash
+        run: |
+          VESPER_VERSION="${GITHUB_REF_NAME#v}"
+          python3 build.py --repository "$GITHUB_REPOSITORY" --release-version "$VESPER_VERSION"
+      - name: Publish ZIP and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VESPER_VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "artifacts/vesper-ui-${VESPER_VERSION}.zip" artifacts/module.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "Vesper ${VESPER_VERSION}" --notes-file RELEASE_NOTES.md

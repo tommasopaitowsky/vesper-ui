@@ -1,0 +1,36 @@
+/* Native sheets retain their structure, fields, editors and event handlers. */
+body.vesper-enabled .vesper-document-sheet{
+  --v-sheet-bg:#142120;--v-sheet-panel:#1b2b29;--v-sheet-text:#e5e3d8;--v-sheet-muted:#a8b2a9;
+  --color-text-primary:var(--v-sheet-text);--color-text-secondary:var(--v-sheet-muted);
+  --color-text-dark-primary:var(--v-sheet-text);--color-text-dark-secondary:var(--v-sheet-muted);
+  --color-border-light-1:var(--vesper-core-line);--color-border-light-2:var(--vesper-core-line);
+  --color-border-dark-1:var(--vesper-core-line);--color-border-dark-2:var(--vesper-core-line);
+  --color-text-hyperlink:var(--vesper-core-accent);color:var(--v-sheet-text);font-family:'Vesper Sans',sans-serif;
+}
+body.vesper-enabled .vesper-document-sheet>.window-content{background:var(--v-sheet-bg);color:var(--v-sheet-text);background-image:none}
+body.vesper-enabled .vesper-document-sheet :is(h1,h2,h3,h4,.document-name,.charname,.character-name){font-family:'Vesper Serif',Georgia,serif;color:var(--v-sheet-text);border-color:var(--vesper-core-line);letter-spacing:.015em}
+body.vesper-enabled .vesper-document-sheet :is(nav.tabs,.sheet-tabs,.tabs){border-color:var(--vesper-core-line);font-family:'Vesper Sans',sans-serif}
+body.vesper-enabled .vesper-document-sheet :is(nav.tabs,.sheet-tabs,.tabs) :is(.item,[data-tab]){color:var(--v-sheet-muted);border-color:transparent;text-shadow:none}
+body.vesper-enabled .vesper-document-sheet :is(nav.tabs,.sheet-tabs,.tabs) :is(.active,[aria-selected=true]){color:var(--vesper-core-accent);border-color:var(--vesper-core-accent);text-shadow:none}
+body.vesper-enabled .vesper-document-sheet :is(input,textarea,select){color:var(--v-sheet-text);background-color:rgba(255,255,255,.035);border-color:var(--vesper-core-line);border-radius:3px;box-shadow:none}
+body.vesper-enabled .vesper-document-sheet select option{background:var(--v-sheet-bg);color:var(--v-sheet-text)}
+body.vesper-enabled .vesper-document-sheet :is(button,.button){border-color:var(--vesper-core-line);color:var(--v-sheet-text);box-shadow:none}
+body.vesper-enabled .vesper-document-sheet :is(button,.button):hover{color:var(--vesper-core-accent);border-color:var(--vesper-core-accent)}
+body.vesper-enabled .vesper-document-sheet :is(.items-header,.inventory-header,.section-header,.form-header,.item-list .item,.items-list .item,.sheet-header,.sheet-navigation){border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet :is(.items-header,.inventory-header,.section-header,.form-header){background:rgba(255,255,255,.025);color:var(--vesper-core-accent)}
+body.vesper-enabled .vesper-document-sheet :is(.roll-link,.rollable,[data-action=roll]):hover{color:var(--vesper-core-accent);text-shadow:0 0 8px #d0b78233}
+body.vesper-enabled .vesper-document-sheet :is(.editor,.editor-content,.journal-entry-content,.journal-sidebar,.journal-entry-pages){color:var(--v-sheet-text);border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet .journal-sidebar{background:var(--v-sheet-panel)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-document=journal] :is(.journal-entry-page,.journal-page-content){font-family:'Vesper Serif',Georgia,serif;font-size:18px;line-height:1.75;color:var(--v-sheet-text)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=dnd5e]{
+  --dnd5e-color-parchment:var(--v-sheet-bg);--dnd5e-color-card:var(--v-sheet-panel);--dnd5e-color-gold:var(--vesper-core-accent);
+  --dnd5e-color-beige:var(--v-sheet-muted);--dnd5e-background-5:var(--v-sheet-bg);
+}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=dnd5e] :is(.sheet-body,.main-content,.sidebar,.main-content .tab,.tab-body,.details,.card){background-color:var(--v-sheet-bg);background-image:none;color:var(--v-sheet-text);border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=dnd5e] :is(.ability-score,.ability-mod,.attribute-value,.stat-value,.bonus){font-family:'Vesper Serif',Georgia,serif;color:var(--v-sheet-text)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=coc7] :is(.sheet-body,.sheet-header,.main-sheet,.sheet-wrapper,.sheet-content,.section,.skill-list){background-color:var(--v-sheet-bg);background-image:none;color:var(--v-sheet-text);border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=coc7] :is(.characteristic,.attribute,.skill-name,.skill-value){border-color:var(--vesper-core-line);color:var(--v-sheet-text)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=cyberpunk] :is(.sheet-body,.sheet-header,.sheet-content,.section,.tab,.mook-sheet,.character-sheet){background-color:var(--v-sheet-bg);background-image:none;color:var(--v-sheet-text);border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet[data-vesper-sheet-system=cyberpunk] :is(.text-normal,.text-header,.stat-name,.stat-value,.skill-name,.skill-level){color:var(--v-sheet-text);border-color:var(--vesper-core-line)}
+body.vesper-enabled .vesper-document-sheet :is(.prosemirror,.editor.prosemirror) .editor-content{background:var(--v-sheet-bg);color:var(--v-sheet-text)}
+body.vesper-enabled .v-initiative-subject{font:400 23px/1.3 'Vesper Serif',Georgia,serif;color:var(--vesper-core-accent);border-bottom:1px solid var(--vesper-core-line);padding:10px 0 14px;margin:0 0 14px}

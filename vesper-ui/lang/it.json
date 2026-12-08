@@ -1,0 +1,13 @@
+{
+  "VESPER.DifficultyEnabled": "Avviso difficoltà incontri D&D 2024",
+  "VESPER.DifficultyEnabledHint": "Mostra ai giocatori uno dei cinque livelli di difficoltà. Il GM calcola gli XP dei partecipanti all’incontro; i dati riservati restano al GM. Le percentuali delle soglie si configurano qui sotto.",
+  "VESPER.Enabled": "Attiva Vesper",
+  "VESPER.EnabledHint": "Applica il tema e l’interfaccia cinematica su questo dispositivo. Alt+V ripristina sempre l’interfaccia di Foundry.",
+  "VESPER.Palette": "Tavolozza",
+  "VESPER.PaletteHint": "Cambia gli accenti dell’interfaccia, mantenendo lo sfondo della tua scena.",
+  "VESPER.Gold": "Oro antico",
+  "VESPER.Occult": "Verde occulto",
+  "VESPER.Neon": "Neon",
+  "VESPER.Scale": "Dimensione del testo",
+  "VESPER.Vignette": "Intensità delle sfumature laterali"
+}

@@ -1,0 +1,35 @@
+/* Native ChatLog stays intact: all system cards and event listeners are retained. */
+.vesper-root .v-native-chat-host{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden}
+.vesper-root.has-native-chat .v-journal{width:clamp(300px,26vw,380px)}
+.vesper-root.has-native-chat #v-journal-pane{padding-top:12px}
+.vesper-root.has-native-chat #v-journal-pane>:not(.v-native-chat-host){display:none}
+.vesper-root .v-native-chat-surface{position:static!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column;opacity:1!important;overflow:hidden;color:var(--v-text);font-family:var(--v-font);background:transparent!important;border:0!important;box-shadow:none!important}
+.vesper-root .v-native-chat-surface>.window-header{display:none}
+.vesper-root .v-native-chat-surface{visibility:inherit!important;pointer-events:inherit!important}
+.vesper-root .v-native-chat-surface>.window-content{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;padding:0;background:transparent}
+.vesper-root .v-native-chat-surface :is(.chat-log,#chat-log){flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--v-line) transparent;padding:0 4px 8px 0;margin:0;list-style:none}
+.vesper-root .v-native-chat-surface :is(.chat-message,.message){padding:12px;margin:0 0 10px;border:1px solid var(--v-line);border-radius:4px;background:rgba(15,28,28,.94);color:var(--v-text);box-shadow:none}
+.vesper-root .v-native-chat-surface :is(.message-header,.message-sender){color:var(--v-accent);border-color:var(--v-line)}
+.vesper-root .v-native-chat-surface :is(h1,h2,h3,h4){color:var(--v-text);font-family:var(--v-serif)}
+.vesper-root .v-native-chat-surface :is(.message-content,.flavor-text){color:var(--v-text);overflow-wrap:anywhere;line-height:1.55}
+.vesper-root .v-native-chat-surface :is(.dice-total,.dice-formula,.dice-tooltip,.card-header,.card-footer){background:rgba(255,255,255,.025);color:var(--v-text);border-color:var(--v-line);box-shadow:none}
+.vesper-root .v-native-chat-surface :is(button,.button){border:1px solid var(--v-line);border-radius:3px;padding:5px 8px;background:rgba(var(--v-accent-rgb),.05);color:var(--v-text);font-family:var(--v-font);font-size:11px}
+.vesper-root .v-native-chat-surface :is(button,.button):hover{background:rgba(var(--v-accent-rgb),.13);color:var(--v-accent)}
+.vesper-root .v-native-chat-surface :is(input,textarea,select){color:var(--v-text);background:#101d1d;border:1px solid var(--v-line);border-radius:3px;box-shadow:none;font-family:var(--v-font)}
+.vesper-root .v-native-chat-surface option{color:var(--v-text);background:#142120}
+.vesper-root .v-native-chat-surface :is(.chat-controls,.chat-form,#chat-form){flex-shrink:0}
+.vesper-root .v-native-chat-surface :is(#chat-message,textarea[name=message]){min-height:52px;resize:vertical;padding:8px;width:100%;font-size:12px}
+.vesper-root .v-play-tools{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 100px);display:flex;flex-direction:column;border:1px solid var(--v-line);border-radius:5px;background:linear-gradient(145deg,#172624f5,#0e1b1cf5);backdrop-filter:blur(18px);box-shadow:0 15px 50px #0005;pointer-events:auto;z-index:6}
+.vesper-root .v-tools-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px;border-bottom:1px solid var(--v-line)}
+.vesper-root .v-tools-grip{display:flex;align-items:center;gap:9px;font:400 19px/1.2 var(--v-serif);cursor:move;touch-action:none;user-select:none;flex:1}
+.vesper-root .v-tools-grip>.v-icon{width:15px;height:15px;color:var(--v-accent)}
+.vesper-root .v-player-area:has(.v-dice-menu:not([hidden])){z-index:8}
+.vesper-root .v-tools-body{padding:10px 12px;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:var(--v-line) transparent}
+.vesper-root .v-tools-group+.v-tools-group{border-top:1px solid var(--v-line);margin-top:10px;padding-top:10px}
+.vesper-root .v-tools-group h3{font-size:7px;letter-spacing:.13em;color:var(--v-muted);margin-bottom:7px}
+.vesper-root .v-tools-grid{display:flex;flex-wrap:wrap;gap:5px}
+.vesper-root .v-tool{display:flex;align-items:center;gap:7px;min-height:30px;padding:6px 9px;border:1px solid transparent;border-radius:3px;font-size:10px;color:var(--v-text)}
+.vesper-root .v-tool[aria-pressed=true]{border-color:var(--v-line);background:rgba(var(--v-accent-rgb),.12);color:var(--v-accent)}
+.vesper-root .v-tool i{color:var(--v-accent);font-size:12px}
+.vesper-root :is(.v-tools-grip,.v-tool):focus-visible{outline:2px solid var(--v-accent);outline-offset:2px}
+@media(max-width:850px){.vesper-root.has-native-chat.is-tactical:not(.hide-journal) .v-journal{visibility:visible;opacity:1;pointer-events:auto;z-index:4;width:min(340px,calc(100vw - 48px))}.vesper-root.has-native-chat.is-tactical:not(.hide-journal) .v-workspace{visibility:hidden;pointer-events:none}.vesper-root .v-play-tools{bottom:105px;max-height:calc(100dvh - 140px)}}

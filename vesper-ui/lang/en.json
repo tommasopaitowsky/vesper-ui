@@ -1,0 +1,13 @@
+{
+  "VESPER.DifficultyEnabled": "D&D 2024 encounter difficulty alerts",
+  "VESPER.DifficultyEnabledHint": "Show players one of five difficulty levels. The GM evaluates combat participants; private XP data stays with the GM. Configure threshold percentages below.",
+  "VESPER.Enabled": "Enable Vesper",
+  "VESPER.EnabledHint": "Apply the theme and cinematic interface on this device. Alt+V always restores the Foundry interface.",
+  "VESPER.Palette": "Palette",
+  "VESPER.PaletteHint": "Change interface accents while keeping your scene background.",
+  "VESPER.Gold": "Antique gold",
+  "VESPER.Occult": "Occult green",
+  "VESPER.Neon": "Neon",
+  "VESPER.Scale": "Text size",
+  "VESPER.Vignette": "Edge shading intensity"
+}

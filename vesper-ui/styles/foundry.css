@@ -1,0 +1,19 @@
+/* Native chrome is available only while Vesper is disabled (Alt+V). */
+body.vesper-enabled{
+  --vesper-core-accent:#d0b782;
+  --vesper-core-line:rgba(208,183,130,.28);
+}
+body.vesper-enabled[data-vesper-palette=occult]{--vesper-core-accent:#99c1b2;--vesper-core-line:rgba(153,193,178,.28)}
+body.vesper-enabled[data-vesper-palette=neon]{--vesper-core-accent:#a3d8e4;--vesper-core-line:rgba(163,216,228,.28)}
+body.vesper-enabled :is(#sidebar,#sidebar-content,#sidebar-tabs){font-family:'Vesper Sans',sans-serif}
+body.vesper-enabled :is(#sidebar,#sidebar-content){background:rgba(12,22,23,.95);border-color:var(--vesper-core-line);backdrop-filter:blur(18px)}
+body.vesper-enabled #sidebar-tabs{border-bottom-color:var(--vesper-core-line)}
+body.vesper-enabled #sidebar .directory-header{padding:12px 10px}
+body.vesper-enabled #sidebar :is(h2,h3,h4,.document-name){font-family:'Vesper Serif',Georgia,serif}
+body.vesper-enabled #sidebar :is(button,input){border-color:var(--vesper-core-line)}
+body.vesper-enabled :is(.application,.app).vesper-window{border:1px solid var(--vesper-core-line);box-shadow:0 18px 65px #0006}
+body.vesper-enabled :is(.application,.app).vesper-window>.window-header{font-family:'Vesper Sans',sans-serif;background:rgba(13,24,25,.96);color:#e5e3d8;border-bottom:1px solid var(--vesper-core-line);padding:10px 14px;min-height:40px}
+body.vesper-enabled .vesper-window>.window-header .window-title{font-family:'Vesper Serif',Georgia,serif;font-size:20px;letter-spacing:.02em}
+body.vesper-enabled :is(#controls,#scene-controls,#navigation,#scene-navigation,#hotbar,#players,#sidebar,#sidebar-content,#sidebar-tabs,#chat-notifications,#ui-left,#ui-top,#ui-right,#ui-bottom),
+body.vesper-enabled :is(#controls,#scene-controls,#navigation,#scene-navigation,#hotbar,#players,#sidebar,#sidebar-content,#sidebar-tabs,#chat-notifications,#ui-left,#ui-top,#ui-right,#ui-bottom) *{visibility:hidden!important;pointer-events:none!important}
+body.vesper-enabled .vesper-window:not(.vesper-document-sheet)>.window-content{background:#142120;color:#e5e3d8;font-family:'Vesper Sans',sans-serif}
