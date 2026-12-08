@@ -1,6 +1,6 @@
 import {themeColors,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 /** Shared presentation: the preview and Foundry use the same markup and CSS. */
-export const VERSION = '0.7.1';
+export const VERSION = '0.7.2';
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 export function diceFormula(sides, amount = 1, modifier = 0) {
@@ -38,7 +38,9 @@ export const icons = {
   check: '<path d="m5 12 4 4L19 6"/>',
   moon: '<path d="M20 14A8 8 0 0 1 10 4 8 8 0 1 0 20 14Z"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
-  exit: '<path d="M9 4H4v16h5 M10 12h11 m-5-5 5 5-5 5"/>'
+  exit: '<path d="M9 4H4v16h5 M10 12h11 m-5-5 5 5-5 5"/>',
+  link: '<path d="m10 13 4-4 M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/>',
+  server: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h0 M7 17.5h0 M16 6.5h2 M16 17.5h2"/>'
 };
 
 export function icon(name, className = '') {

@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.7.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.7.2.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -24,11 +24,17 @@ Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’install
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
 
+## Novità nella 0.7.2: personaggi dei giocatori e comandi di sessione
+
+In **Storia**, l’elenco mostra soltanto i personaggi assegnati a un utente giocatore o con permesso **Proprietario (Owner)** per almeno un giocatore, anche offline. Ogni personaggio compare una sola volta e resta soggetto ai permessi di visibilità dell’utente corrente. PNG e creature senza un giocatore proprietario rimangono nel catalogo completo di **Tattica**. Icone dei token, clic per aprire la scheda e trascinamento sulla mappa restano disponibili.
+
+Accanto all’ingranaggio, in alto a destra, trovi **Link d’invito**, **Logout** e **Torna alla configurazione**. I pulsanti riusano le azioni abilitate nel [menu nativo di Foundry 14](https://foundryvtt.com/api/v14/classes/foundry.applications.ui.MainMenu.html#items), compresi la finestra degli inviti, le conferme e i permessi. **Torna alla configurazione**, riservato al GM, termina il mondo per tutti e torna al setup secondo il normale flusso di Foundry. Prima dei comandi di uscita Vesper prova a salvare gli appunti nel mondo. Sugli schermi piccoli le icone si dispongono su due righe senza coprire il titolo della scena.
+
 ## Novità nella 0.7.1: trascinamento e personaggi in Storia
 
 - **Trascinamento dai pannelli di destra**: trascina un personaggio o una creatura da Personaggi sulla mappa per posizionare il relativo token. Funziona anche dalle cartelle, dai risultati della ricerca e dai documenti aperti dentro un compendio. Puoi iniziare dal nome o dall’immagine.
 - Anche **Oggetti e Diari** inviano i dati nativi di trascinamento: il comportamento al rilascio, per esempio su una scheda, rimane quello di Foundry e del sistema di gioco. Le cartelle e l’intestazione di un compendio mantengono la loro funzione di navigazione.
-- In **Storia**, il pannello **Personaggi** elenca gli Actor accessibili del mondo, compresi PNG e creature non assegnati a un giocatore. Non crea righe per gli account o per il narratore. Lo stile dell’elenco resta invariato; il sottotitolo indica la cartella, se presente. I personaggi assegnati a giocatori collegati compaiono per primi, poi segue l’ordine alfabetico. L’elenco è scorrevole e conserva la posizione durante gli aggiornamenti.
+- Dalla 0.7.2, in **Storia**, il pannello **Personaggi** elenca soltanto gli Actor accessibili assegnati o appartenenti ai giocatori. Non crea righe per gli account o per il narratore. Lo stile dell’elenco resta invariato; il sottotitolo indica la cartella, se presente. I personaggi assegnati a giocatori collegati compaiono per primi, poi segue l’ordine alfabetico. L’elenco è scorrevole e conserva la posizione durante gli aggiornamenti.
 - Le icone usano l’**immagine del token prototipo**; per immagini casuali con wildcard o video si usa il ritratto della scheda. Un clic continua ad aprire la scheda originale; trascinare colloca il token attraverso il gestore nativo della mappa.
 
 Vesper prepara i dati del documento e lascia a Foundry la creazione dei token, l’eventuale importazione dal compendio, il livello di destinazione e i permessi di rilascio. Il trascinamento non attiva la scena in anteprima. I documenti privati restano esclusi per i giocatori e l’accesso viene ricontrollato all’inizio del trascinamento.
@@ -132,7 +138,7 @@ Le etichette sono una stima del budget dell’incontro: non simulano risorse, ta
 ## Cosa fa
 
 - Usa come sfondo il canvas della scena corrente: immagini, video e mappe restano gestiti da Foundry.
-- Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, personaggi del mondo, galleria scorrevole delle scene e barra dei comandi.
+- Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, personaggi dei giocatori, galleria scorrevole delle scene e barra dei comandi.
 - Offre **Oro antico**, **Verde occulto**, **Neon** e **Personalizzato** con sfondo e accento a scelta, selezionabili in ogni sistema. Le preferenze sono locali al client.
 - In modalità **Storia** lascia spazio alla scena. **Tattica** aggiunge la colonna integrata di Vesper, la chat completa e le tre icone degli strumenti essenziali; le barre originali restano nascoste in entrambe le modalità. Per gli strumenti avanzati, le macro e la navigazione originale premi **Alt+V**. Le scorciatoie native del canvas restano gestite da Foundry.
 - In Storia il pulsante dei pannelli apre il Journal; in Tattica mostra o nasconde la colonna integrata. Audio e gestione completa aprono finestre native separate.

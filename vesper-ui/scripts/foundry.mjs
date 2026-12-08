@@ -14,6 +14,7 @@ import {createPlayTools,nativeToolSnapshot,activateNativeTool} from './play-tool
 import {applyNativeAppearance,clearNativeAppearance,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 import {createSceneActions,sceneCommand} from './scene-actions.mjs';
 import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.mjs';
+import {createSessionActions} from './session-actions.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -29,6 +30,7 @@ let combatMode;
 let nativeChat;
 let playTools;
 let sceneActions;
+let sessionActions;
 let appearanceValues;
 const windowApps=new WeakMap();
 const get = key => game.settings.get(ID, key);
@@ -261,8 +263,10 @@ function party() {
   if (!hud) return;
   const list = field(hud, 'party-list');
   const scroll = list.scrollTop;
-  const actors = contents(game.actors).filter(actor => actor.visible && permitted(actor));
-  const online = new Set(contents(game.users).filter(user => user.active && !user.isGM).map(user => user.character?.id));
+  const players = contents(game.users).filter(user => !user.isGM);
+  const actors = contents(game.actors).filter(actor => actor.visible && permitted(actor) &&
+    players.some(user => user.character?.id === actor.id || actor.testUserPermission(user, 'OWNER')));
+  const online = new Set(players.filter(user => user.active).map(user => user.character?.id));
   actors.sort((a,b) => Number(online.has(b.id)) - Number(online.has(a.id)) || a.name.localeCompare(b.name));
   list.replaceChildren(...actors.map(actor => {
     const row = partyRow({ name:actor.name, subtitle:actor.folder?.name || 'Personaggio', image:tokenPortrait(actor), active:online.has(actor.id),
@@ -271,7 +275,7 @@ function party() {
     bindDocumentDrag(row, { data:() => documentDragData(game, 'actors', actor.id), notify:message => presentation?.notify(message) });
     return row;
   }));
-  if (!actors.length) list.append(element('p','v-work-empty','Nessun personaggio accessibile.'));
+  if (!actors.length) list.append(element('p','v-work-empty','Nessun personaggio dei giocatori accessibile.'));
   list.scrollTop = scroll;
   setText(hud, 'party-count', `(${actors.length})`);
   const actor = permitted(game.user.character) ? game.user.character : null;
@@ -364,6 +368,7 @@ function unmount() {
   nativeChat?.dispose();nativeChat=undefined;
   playTools?.dispose();playTools=undefined;
   sceneActions?.dispose();sceneActions=undefined;
+  sessionActions?.dispose();sessionActions=undefined;
   workspace?.dispose(); workspace = undefined;
   scenePreview?.dispose();scenePreview=undefined;
   levelPicker?.dispose();levelPicker=undefined;
@@ -446,6 +451,10 @@ async function mount() {
       snapshot:()=>game.user.isGM&&canvas?.scene?{sceneId:canvas.scene.id,active:canvas.scene.active,ready:canvas.ready!==false}:null,
       command:(action,id)=>sceneCommand(game,canvas,action,id),notify:message=>presentation?.notify(message)
     });
+    const mainMenu=ui.menu || new foundry.applications.ui.MainMenu();
+    sessionActions=createSessionActions(hud,{
+      menu:()=>mainMenu,isGM:()=>game.user.isGM,beforeLeave:()=>notes.flush(),notify:message=>presentation?.notify(message)
+    });
     for (const node of document.querySelectorAll('.application,.app')) decorateWindow(windowApps.get(node)||{}, node);
     party(); scenes(); await messages(); refreshThreat();await syncCombatMode(false,undefined,true);
   } catch (error) {
@@ -489,6 +498,7 @@ Hooks.once('ready', async () => {
 
 for (const hook of ['createChatMessage','updateChatMessage','deleteChatMessage']) Hooks.on(hook, messages);
 for (const hook of ['createUser','updateUser','deleteUser','userConnected','createActor','updateActor','deleteActor']) Hooks.on(hook, () => { party(); messages(); });
+for (const hook of ['createUser','updateUser','deleteUser']) Hooks.on(hook, () => sessionActions?.refresh());
 for (const hook of ['createFolder','updateFolder','deleteFolder']) Hooks.on(hook, party);
 for (const hook of ['canvasReady','createScene','updateScene','deleteScene']) Hooks.on(hook, scenes);
 for(const hook of ['canvasReady','createLevel','updateLevel','deleteLevel','updateScene'])Hooks.on(hook,()=>levelPicker?.refresh());

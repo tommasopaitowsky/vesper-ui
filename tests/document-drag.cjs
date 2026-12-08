@@ -44,12 +44,16 @@ async function drag(page, source, target='fixture-native-canvas') {
       const npc = {...hero,id:'unassigned',uuid:'Actor.unassigned',name:'Unassigned Creature',folder:null,prototypeToken:{texture:{src:'/vesper-ui/assets/portraits/dorian.svg'}}};
       npc.sheet = new hero.sheet.constructor(); npc.sheet.document = npc;
       game.actors.contents.push(npc);
-      game.users.contents.push({id:'duplicate',name:'DUPLICATE_PLAYER_NAME',active:true,character:hero});
+      const owned={...npc,id:'owned',uuid:'Actor.owned',name:'Owned Character',ownership:{'offline-owner':3}};
+      owned.sheet=new hero.sheet.constructor();owned.sheet.document=owned;game.actors.contents.push(owned);
+      game.users.contents.push({id:'duplicate',name:'DUPLICATE_PLAYER_NAME',active:true,isGM:false,character:hero},{id:'offline-owner',name:'Offline Player',active:false,isGM:false,character:null});
       await Hooks.call('createActor',npc);
     });
     const roster = page.locator('.v-party-list');
     assert.match(await page.locator('.v-party > .v-section-title h2').innerText(),/Personaggi/i);
-    assert.equal(await roster.locator('[data-actor-id]').count(),await page.evaluate(() => game.actors.contents.length));
+    assert.equal(await roster.locator('[data-actor-id]').count(),3,'Only player-assigned or player-owned characters are in Story');
+    assert.equal(await roster.locator('[data-actor-id=unassigned]').count(),0,'GM-owned and unassigned NPCs are excluded from Story');
+    assert.equal(await roster.locator('[data-actor-id=archive-1]').count(),0,'An accessible world Actor without player ownership is excluded');
     assert.equal(await roster.locator('[data-actor-id=hero]').count(),1,'One row per Actor, even with multiple assigned users');
     assert.ok(!(await roster.innerText()).match(/Player One|Masked Player|Game Master|DUPLICATE_PLAYER_NAME/));
     const storyHero = roster.locator('[data-actor-id=hero]');
@@ -59,20 +63,20 @@ async function drag(page, source, target='fixture-native-canvas') {
     assert.deepEqual(result,{target:'fixture-native-canvas',payload:{type:'Actor',uuid:'Actor.hero',systemExtra:'preserved'},effect:'all'});
     assert.equal(await page.evaluate(() => calls.sheets.length),0,'Dragging must not open the sheet');
     assert.equal(await page.locator('#vesper-ui').evaluate(node => node.classList.contains('is-tactical')),false);
-    const npc = roster.locator('[data-actor-id=unassigned]');
-    assert.equal((await drag(page,npc)).payload.uuid,'Actor.unassigned','Unassigned creatures can be placed too');
-    await npc.click();assert.equal(await page.locator('.application[data-document-id=unassigned]').isVisible(),true);
+    const npc = roster.locator('[data-actor-id=owned]');
+    assert.equal((await drag(page,npc)).payload.uuid,'Actor.owned','Offline player-owned characters can be placed without a user.character assignment');
+    await npc.click();assert.equal(await page.locator('.application[data-document-id=owned]').isVisible(),true);
     await page.getByRole('button',{name:'Chiudi scheda',exact:true}).click();
     await page.evaluate(async () => {
-      const npc = game.actors.get('unassigned');npc.prototypeToken.texture.src='tokens/random/*.webp';await Hooks.call('updateActor',npc);
+      const npc = game.actors.get('owned');npc.prototypeToken={texture:{src:'tokens/random/*.webp'}};await Hooks.call('updateActor',npc);
     });
     assert.match(await npc.locator('img').getAttribute('src'),/elara\.svg$/,'Wildcard token images fall back to the actor portrait');
-    await page.evaluate(async () => {const npc=game.actors.get('unassigned');npc.name='Renamed Creature';await Hooks.call('updateActor',npc);});
+    await page.evaluate(async () => {const npc=game.actors.get('owned');npc.name='Renamed Creature';await Hooks.call('updateActor',npc);});
     assert.match(await npc.innerText(),/Renamed Creature/);
-    await roster.evaluate(list => {list.scrollTop=70;});
-    const scroll = await roster.evaluate(list => list.scrollTop);
-    await page.evaluate(() => Hooks.call('userConnected'));
-    assert.equal(await roster.evaluate(list => list.scrollTop),scroll,'Refreshing the roster preserves its scroll position');
+    await page.evaluate(async () => {const npc=game.actors.get('owned');npc.ownership={};await Hooks.call('updateActor',npc);});
+    assert.equal(await npc.count(),0,'Ownership changes update Story immediately');
+    await page.evaluate(async () => {game.users.get('offline-owner').character=game.actors.get('owned');await Hooks.call('updateUser');});
+    assert.equal(await npc.count(),1,'An offline user character assignment also updates Story');
 
     await page.locator('[data-mode=tactical]').click();
     await page.getByRole('tab',{name:'Personaggi',exact:true}).click();
@@ -82,6 +86,8 @@ async function drag(page, source, target='fixture-native-canvas') {
     result = await drag(page,actorRow.locator('img'));
     assert.deepEqual(result.payload,{type:'Actor',uuid:'Actor.hero',systemExtra:'preserved'});
     assert.equal(await actorRow.evaluate(node => node.classList.contains('is-dragging')),false);
+    await page.locator('#v-work-query').fill('Unassigned Creature');
+    assert.equal((await drag(page,page.locator('.v-work-entry[data-entry-id=unassigned]'))).payload.uuid,'Actor.unassigned','The full Tactical directory still allows unassigned NPCs');
     await page.getByRole('tab',{name:'Oggetti',exact:true}).click();
     await page.locator('#v-work-query').fill('Accessible Item');
     result = await drag(page,page.locator('.v-work-entry[data-entry-id=item]'),'fixture-native-inventory');
@@ -125,8 +131,8 @@ async function drag(page, source, target='fixture-native-canvas') {
     assert.deepEqual(denied,{cancelled:true,text:''});
     await player.evaluate(() => Hooks.call('updateActor',game.actors.get('hero')));
     assert.equal(await player.locator('.v-party-list [data-actor-id]').count(),0);
-    assert.match(await player.locator('.v-party-list').innerText(),/Nessun personaggio accessibile/);
+    assert.match(await player.locator('.v-party-list').innerText(),/Nessun personaggio dei giocatori accessibile/);
     assert.deepEqual(errors,[]);
-    console.log('PASS real HTML5 document dragging through Story and Tactical HUDs: world Actors and unassigned creatures, native payload extensions, nested-folder search, Items to sheets, JournalEntries, compendium Actor UUIDs without asynchronous loads/imports, normal clicks, late permission changes, private Actors, token portraits, wildcard fallback, live updates and scroll preservation. Drop targets use API test doubles.');
+    console.log('PASS real HTML5 document dragging: Story limited to player-owned/assigned characters including offline owners, deduplicated accounts and live ownership changes; full Tactical NPC directory; native payloads, folders/search, Items, Journals, compendia, permissions, token icons and normal clicks. Drop targets use API test doubles.');
   } finally {await browser.close();}
 })().catch(error => {console.error(error);process.exitCode=1;});

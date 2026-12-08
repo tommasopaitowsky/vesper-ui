@@ -20,7 +20,7 @@ class ApplicationV2 {
     document.body.append(node);this.element=node;ui.windows[this.document.id]=this;Hooks.call('renderApplicationV2',this,node);
   }
 }
-function actor(id,name,allowed=true){const value={id,name,documentName:'Actor',get uuid(){return `${this.documentName}.${this.id}`;},toDragData(){return {type:this.documentName,uuid:this.uuid};},get visible(){return allowed||isGM;},img:'/vesper-ui/assets/portraits/elara.svg',testUserPermission:()=>allowed,sheet:new ApplicationV2()};value.sheet.document=value;return value;}
+function actor(id,name,allowed=true){const value={id,name,documentName:'Actor',get uuid(){return `${this.documentName}.${this.id}`;},toDragData(){return {type:this.documentName,uuid:this.uuid};},get visible(){return allowed||isGM;},img:'/vesper-ui/assets/portraits/elara.svg',testUserPermission(user,permission){return user.isGM || (permission==='OWNER'?(this.ownership?.[user.id]??this.ownership?.default??0)>=3:allowed);},sheet:new ApplicationV2()};value.sheet.document=value;return value;}
 const hero=actor('hero','Visible Hero');
 const secretActor=actor('hidden','SECRET_ACTOR_NAME',false);
 const user={id:params.get('user')||'player-1',name:'Player One',isGM,active:true,character:hero};
@@ -217,6 +217,24 @@ class DialogV2 {
   return new Promise(resolve=>{node.addEventListener('close',()=>{const result=node.returnValue==='true';node.remove();resolve(result);},{once:true});node.showModal();});
  }
 }
+game.logOut=async function(){
+ if(globalThis.failNextSessionAction){globalThis.failNextSessionAction=false;throw new Error('Uscita non riuscita');}
+ calls.sessionActions||=[];calls.sessionActions.push('logout');calls.notesSavedAtLogout=calls.journalWrites.length;
+};
+game.shutDown=async function(){calls.sessionActions||=[];calls.sessionActions.push('setup');};
+const sessionMenuItems={
+ invite:{enabled:()=>game.user.isGM,label:'GAME.InvitationLinks',onClick:async event=>{
+  calls.sessionActions||=[];calls.sessionActions.push('invite');calls.invitationPointer=event instanceof PointerEvent;
+  const node=document.createElement('section');node.className='application fixture-invitations';
+  node.innerHTML='<header class="window-header"><h2 class="window-title">Native invitation links</h2><button aria-label="Chiudi inviti">×</button></header><div class="window-content"><input readonly value="https://native-foundry.example/join"></div>';
+  node.querySelector('button').onclick=()=>node.remove();document.body.append(node);await Hooks.call('renderApplicationV2',{},node);
+ }},
+ logout:{enabled:true,label:'GAME.LogOut',onClick:()=>game.logOut()},
+ setup:{enabled:()=>game.user.isGM,label:'GAME.ReturnSetup',onClick:async()=>{
+  if(await DialogV2.confirm({window:{title:'Native return to setup'},content:'Termina il mondo attivo per tutti i giocatori.',no:{label:'Resta nel mondo',default:true},yes:{label:'Torna al setup'}}))return game.shutDown();
+ }}
+};
+ui.menu={get items(){return Object.fromEntries(Object.entries(sessionMenuItems).filter(([,item])=>typeof item.enabled==='function'?item.enabled():item.enabled));}};
 globalThis.foundry={applications:{api:{ApplicationV2,DialogV2}},dice:{Roll:class {constructor(formula){this.formula=formula;}async evaluate(){if(globalThis.failNextRoll){globalThis.failNextRoll=false;throw new Error('Tiro non riuscito');}return this;}async toMessage(data,options){calls.rolls.push({formula:this.formula,data,options});}}}};
 let noteDatabase;try{noteDatabase=JSON.parse(localStorage.getItem('fixture.server.notes')||'{}');}catch{noteDatabase={};}
 const persistNotes=()=>localStorage.setItem('fixture.server.notes',JSON.stringify(noteDatabase));

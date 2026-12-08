@@ -2,7 +2,7 @@
   "id": "vesper-ui",
   "title": "Vesper · Cinematic UI",
   "description": "Un’interfaccia cinematica con tipografia editoriale, divisori sottili e pannelli discreti. Prototipo per Foundry VTT 14.",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "socket": true,
   "compatibility": { "minimum": "14", "verified": "14", "maximum": "14" },
   "authors": [{ "name": "Vesper" }],

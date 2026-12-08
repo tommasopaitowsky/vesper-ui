@@ -45,6 +45,11 @@
 .vesper-root .v-session-state{font-size:8px;font-weight:600;letter-spacing:.14em;color:var(--v-muted);display:flex;align-items:center;gap:8px}
 .vesper-root .v-session-state i{width:4px;height:4px;border-radius:50%;background:#a4bc9e;box-shadow:0 0 7px #a4bc9e66}
 .vesper-root .v-session>.v-icon-button{border:1px solid #ffffff14}
+.vesper-root.has-session-actions .v-session{gap:6px;flex-shrink:0}
+.vesper-root.has-session-actions .v-session-state{display:none}
+.vesper-root .v-session-actions{display:flex;align-items:center;gap:6px}
+.vesper-root .v-session-actions .v-icon-button{border:1px solid #ffffff14}
+@media(max-width:850px){.vesper-root.has-session-actions .v-session{display:grid;grid-template-columns:repeat(2,28px);gap:4px;padding-top:0}.vesper-root .v-session-actions{display:contents}.vesper-root.has-session-actions .v-session .v-icon-button{width:28px;height:28px}.vesper-root.has-session-actions .v-scene-heading{width:calc(100vw - 180px)}}
 .vesper-root .v-mode-switch{position:absolute;top:122px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:rgba(13,25,24,.25);backdrop-filter:blur(16px);pointer-events:auto}
 .vesper-root .v-mode-switch button{border-radius:20px;padding:8px 17px;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--v-muted)}
 .vesper-root .v-mode-switch .v-icon{width:13px;height:13px}
