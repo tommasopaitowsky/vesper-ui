@@ -17,7 +17,7 @@ with TemporaryDirectory(prefix="vesper-release-") as temporary:
     base = "https://github.com/vesper-build-test/vesper-ui/releases/"
     assert manifest["manifest"] == base + "latest/download/module.json"
     assert manifest["download"] == base + f"download/v{version}/vesper-ui-{version}.zip"
-    assert "verified" not in manifest["compatibility"]
+    assert manifest["compatibility"]["verified"] == "14"
     with ZipFile(output / f"vesper-ui-{version}.zip") as archive:
         assert archive.testzip() is None
         assert archive.read("vesper-ui/module.json") == (output / "module.json").read_bytes()

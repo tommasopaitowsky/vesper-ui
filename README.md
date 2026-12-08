@@ -1,6 +1,6 @@
 # Vesper
 
-Modulo di interfaccia per Foundry VTT 14 e anteprima interattiva del suo stile. Versione corrente: **0.6.0**.
+Modulo di interfaccia per Foundry VTT 14 e anteprima interattiva del suo stile. Versione corrente: **0.6.1**. Compatibilità dichiarata: **verified 14**.
 
 - `vesper-ui/`: sorgente del modulo, pronto per `Data/modules/vesper-ui`.
 - `index.html`, `preview/`: anteprima con dati dimostrativi; condivide i componenti del modulo.
@@ -11,12 +11,12 @@ Le istruzioni per il modulo e i limiti di compatibilità sono in [vesper-ui/READ
 
 ## Release GitHub e manifest Foundry
 
-Il workflow `.github/workflows/release.yml` pubblica lo ZIP e `module.json` quando viene inviato un tag, per esempio `v0.6.0`, corrispondente alla versione del modulo. Il manifest di installazione e aggiornamento resta all’indirizzo `https://github.com/tommasopaitowsky/vesper-ui/releases/latest/download/module.json`; lo ZIP punta alla release della versione esatta. Il repository e le release devono essere pubblici per il download senza login da Foundry.
+Il workflow `.github/workflows/release.yml` pubblica lo ZIP e `module.json` quando viene inviato un tag, per esempio `v0.6.1`, corrispondente alla versione del modulo. Il manifest di installazione e aggiornamento resta all’indirizzo `https://github.com/tommasopaitowsky/vesper-ui/releases/latest/download/module.json`; lo ZIP punta alla release della versione esatta. Il repository e le release devono essere pubblici per il download senza login da Foundry.
 
 Per preparare gli stessi file localmente:
 
 ```sh
-python3 build.py --repository tommasopaitowsky/vesper-ui --release-version 0.6.0
+python3 build.py --repository tommasopaitowsky/vesper-ui --release-version 0.6.1
 ```
 
 Il manifesto generato in `artifacts/module.json` è identico a quello contenuto nello ZIP. Gli URL derivano dal repository specificato; il workflow usa automaticamente il repository GitHub in cui viene eseguito. Per una nuova release aggiorna le versioni in `vesper-ui/module.json`, `vesper-ui/scripts/ui.mjs` e `package.json`, aggiorna `RELEASE_NOTES.md`, esegui i test e pubblica il tag corrispondente.

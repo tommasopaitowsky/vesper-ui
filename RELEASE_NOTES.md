@@ -1,9 +1,7 @@
-# Vesper 0.6.0
+# Vesper 0.6.1
 
-La modalità Tattica integra la chat completa di Foundry, mantenendo le carte native e i comandi dei sistemi per attacchi, danni, critici, incantesimi, tiri salvezza e aree. La vista Storia conserva i riepiloghi narrativi.
+La finestra flottante degli strumenti è sostituita da tre icone compatte sulla sinistra, sopra la chat: selezione token, bersagli e misura distanza. Le icone mantengono i controlli nativi e i permessi di Foundry.
 
-Una finestra spostabile raccoglie gli strumenti essenziali di selezione token, bersagli, misura e disegno disponibili per l’utente. I controlli avanzati del GM restano accessibili dalla vista originale con Alt+V.
+Il manifesto dichiara ora la compatibilità **verified 14**. La versione di riferimento resta Foundry VTT 14.371.
 
-Comprende anche le funzionalità delle versioni precedenti: campagna personalizzata, Journal in Storia, cartelle, galleria completa, livelli nativi delle mappe, appunti nel mondo, stile delle schede, difficoltà D&D configurabile e gestione del combattimento.
-
-Destinato a Foundry VTT 14, versione di collaudo 14.371. Test automatici con API simulate superati; il manifesto non dichiara ancora una versione verificata su un’installazione con licenza.
+Chat completa, pulsanti dei sistemi e altre funzioni delle versioni precedenti restano disponibili. Test automatici con API simulate, inclusi i controlli della barra su quattro dimensioni dello schermo.

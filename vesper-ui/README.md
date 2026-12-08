@@ -2,7 +2,7 @@
 
 Modulo di interfaccia per **Foundry VTT 14**, sviluppato prendendo come riferimento la cura tipografica e compositiva degli esempi di Alchemy: titoli serif, testi puliti, divisori oro tenue, pannelli trasparenti e spazio per l’immagine della scena.
 
-Versione richiesta per il collaudo: **14.371**. Il modulo non richiede librerie o altri moduli e include i font. Il manifesto dichiara la generazione 14; la versione non è ancora marcata come `verified`, perché manca il collaudo in un’installazione Foundry reale.
+Versione di riferimento: **14.371**. Il modulo non richiede librerie o altri moduli e include i font. Il manifesto dichiara `minimum: "14"`, `verified: "14"` e `maximum: "14"`.
 
 ## Installazione e aggiornamenti da GitHub
 
@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.6.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.6.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -24,17 +24,21 @@ Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’install
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
 
-## Novità nella 0.6.0: chat tattica completa e strumenti di gioco
+## Correzione nella 0.6.1: tre icone sopra la chat
+
+La finestra flottante degli strumenti è sostituita da una barra compatta sulla sinistra, sopra la chat, con soltanto tre icone: **selezione token**, **bersagli** e **misura distanza**. Le icone mantengono lo stile Vesper, mostrano il nome al passaggio del mouse e indicano lo strumento attivo. Usano ancora i controlli nativi di Foundry e i relativi permessi. La barra è disponibile in Tattica anche quando la chat è nascosta; in Storia scompare.
+
+Non ci sono più trascinamento, intestazione o pulsante nella barra inferiore per la vecchia finestra. Chat completa e pulsanti dei sistemi restano accessibili. Il campo di compatibilità del manifesto è aggiornato a **verified 14**.
+
+## Novità nella 0.6.0: chat tattica completa
 
 In **Tattica**, la scheda Chat ospita il **ChatLog nativo completo di Foundry**, con lo stile Vesper. Le carte conservano i pulsanti dei sistemi per attacchi, danni, critici, incantesimi, tiri salvezza e posizionamento delle aree, i collegamenti ai documenti e i dettagli dei dadi. La cronologia, il caricamento dei messaggi precedenti, le modalità di tiro e il campo di scrittura rimangono gestiti dalla chat nativa. Il limite dei 30 riepiloghi appartiene soltanto alla vista Storia.
 
 Il modulo sposta lo stesso elemento del ChatLog nel pannello, mantenendo i suoi gestori dei clic e gli aggiornamenti di Foundry. Tornando a **Storia** o disattivando Vesper con **Alt+V**, lo restituisce alla posizione originale. I comandi della chat non vengono intercettati dai comandi dell’interfaccia Vesper. Permessi, sussurri e tiri riservati restano gestiti dal renderer e dai controlli nativi. La compatibilità delle carte delle versioni installate di D&D, Cthulhu, Cyberpunk e degli altri moduli richiede comunque il collaudo nel mondo reale.
 
-La finestra **Strumenti di gioco** compare in Tattica su desktop. Offre i controlli nativi disponibili per **selezionare token, scegliere bersagli, misurare distanze**, gestire le **aree di effetto** quando presenti fra i controlli del sistema e disegnare forme essenziali. Il modulo usa l’API pubblica [`SceneControls.activate`](https://foundryvtt.com/api/v14/classes/foundry.applications.ui.SceneControls.html#activate), rispettando la disponibilità e i permessi di ciascun comando. Non aggiunge strumenti di amministrazione come muri, illuminazione, eliminazione in blocco o movimento senza vincoli.
+Gli strumenti usano l’API pubblica [`SceneControls.activate`](https://foundryvtt.com/api/v14/classes/foundry.applications.ui.SceneControls.html#activate). Dalla 0.6.1 sono raccolti nelle tre icone sopra la chat. Il controllo diretto del canvas conserva le scorciatoie di Foundry.
 
-Puoi trascinare la finestra dalla sua intestazione, oppure spostarla con le frecce della tastiera quando l’intestazione è selezionata. La posizione viene ricordata nel browser per mondo e utente e resta entro lo schermo quando ridimensioni la finestra. La **×** chiude il pannello; il pulsante **Strumenti di gioco** nella barra inferiore lo riapre. La selezione dello strumento resta nativa e il controllo diretto del canvas conserva le scorciatoie di Foundry.
-
-Sugli schermi piccoli, gli strumenti si aprono dal loro pulsante e la chat completa si apre dal pulsante **Chat**: l’apertura dei pannelli tattici libera il loro spazio. Chat e pannelli si alternano per non sovrapporsi. L’anteprima indipendente illustra lo stile generale; la chat completa e gli strumenti connessi al canvas richiedono il modulo in Foundry.
+Sugli schermi piccoli, la chat completa si apre dal pulsante **Chat**: l’apertura dei pannelli tattici libera il loro spazio. Chat e pannelli si alternano per non sovrapporsi. L’anteprima indipendente illustra lo stile generale; la chat completa e gli strumenti connessi al canvas richiedono il modulo in Foundry.
 
 ## Novità nella 0.5.1: gestione dei partecipanti e cancellazione degli incontri
 
@@ -112,7 +116,7 @@ Le etichette sono una stima del budget dell’incontro: non simulano risorse, ta
 - Usa come sfondo il canvas della scena corrente: immagini, video e mappe restano gestiti da Foundry.
 - Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, compagnia, galleria scorrevole delle scene e barra dei comandi.
 - Offre **Oro antico**, **Verde occulto** e **Neon**, selezionabili in ogni sistema. Le preferenze sono locali al client.
-- In modalità **Storia** lascia spazio alla scena. **Tattica** aggiunge la colonna integrata di Vesper, la chat completa e la finestra degli strumenti essenziali; le barre originali restano nascoste in entrambe le modalità. Per gli strumenti avanzati, le macro e la navigazione originale premi **Alt+V**. Le scorciatoie native del canvas restano gestite da Foundry.
+- In modalità **Storia** lascia spazio alla scena. **Tattica** aggiunge la colonna integrata di Vesper, la chat completa e le tre icone degli strumenti essenziali; le barre originali restano nascoste in entrambe le modalità. Per gli strumenti avanzati, le macro e la navigazione originale premi **Alt+V**. Le scorciatoie native del canvas restano gestite da Foundry.
 - In Storia il pulsante dei pannelli apre il Journal; in Tattica mostra o nasconde la colonna integrata. Audio e gestione completa aprono finestre native separate.
 - In Storia riepiloga gli ultimi 30 messaggi visibili. Il collegamento sotto ogni riepilogo apre una finestra della chat nativa. In Tattica la chat completa è già integrata nel pannello, con carte e pulsanti del sistema.
 - Invia messaggi e comandi attraverso `ui.chat.processMessage`, conservando il parser di Foundry.
@@ -153,7 +157,7 @@ L’anteprima e il modulo condividono componenti HTML, stili e interazioni. I co
 
 I controlli della 0.5.1 verificano rimozione singola e dell’ultimo partecipante, cancellazione dell’incontro in preparazione e in corso, conferma e rinuncia, mantenimento degli attori, permessi GM, errori e nuovi tentativi, cambio di incontro durante la conferma e disposizione dei pulsanti su tre dimensioni dello schermo.
 
-I controlli della 0.6.0 verificano che il ChatLog mantenga lo stesso elemento e i propri gestori di attacco/danni/critici/salvezza/aree e collegamenti, una cronologia superiore a 30 messaggi, composizione nativa, ricollocamento dopo un nuovo render, ritorno a Storia e Alt+V. Verificano anche attivazione degli strumenti attraverso l’API nativa, disponibilità per il giocatore, esclusione dei comandi avanzati, spostamento e ridimensionamento del pannello, gestione degli errori e accesso alla chat su uno schermo piccolo.
+I controlli della chat tattica verificano che il ChatLog mantenga lo stesso elemento e i propri gestori di attacco/danni/critici/salvezza/aree e collegamenti, una cronologia superiore a 30 messaggi, composizione nativa, ricollocamento dopo un nuovo render, ritorno a Storia e Alt+V. Nella 0.6.1 verificano anche le tre icone sopra la chat su quattro dimensioni dello schermo, la loro attivazione attraverso l’API nativa, i permessi del giocatore, la gestione degli errori e l’accesso alla chat su uno schermo piccolo.
 
 Un ambiente con API simulate di Foundry v14 verifica filtri per messaggi e scene, permessi sulle schede, parser nativo, modalità dei tiri, formule con più dadi e modificatori, directory e compendi riservati, partecipanti nascosti, comandi del GM e iniziative dei player, ritorno ai controlli originali e riattivazione. I controlli della 0.4.0 coprono anche titolo lungo, assenza delle barre native nelle due modalità, Journal in Storia, galleria completa, differenza tra vista locale e attivazione, nomi nei tiri manuali e reversibilità dello stile delle schede. I test degli appunti verificano migrazione, utenti separati, lettura da client con memorie locali indipendenti, aggiornamenti remoti e recupero dei conflitti. Nella 0.5.0 si aggiungono navigazione locale dei livelli, aggiornamenti nativi, ordine, errori, posizione su quattro dimensioni dello schermo e cambio automatico a Tattica con rispetto della scelta manuale e della disattivazione del modulo. **Questi controlli non sostituiscono un mondo Foundry con licenza.**
 

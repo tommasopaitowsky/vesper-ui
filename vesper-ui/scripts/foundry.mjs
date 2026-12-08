@@ -424,7 +424,6 @@ async function mount() {
     levelPicker=createLevelPicker(hud,{snapshot:levelSnapshot,view:viewLevel,notify:message=>presentation?.notify(message)});
     nativeChat=createNativeChat(hud,{application:()=>ui.chat,active:()=>hud?.classList.contains('is-tactical')});
     playTools=createPlayTools(hud,{
-      storageKey:`${ID}.tools.${game.world.id}.${game.user.id}`,
       snapshot:()=>nativeToolSnapshot(ui.controls,title=>game.i18n.localize?.(title)||title),
       ready:()=>canvas?.ready!==false,
       activate:async(control,tool,event)=>{if(canvas?.ready===false)throw new Error('Attendi che la mappa sia pronta.');await activateNativeTool(ui.controls,control,tool,event);},

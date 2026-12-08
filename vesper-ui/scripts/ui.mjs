@@ -1,5 +1,5 @@
 /** Shared presentation: the preview and Foundry use the same markup and CSS. */
-export const VERSION = '0.6.0';
+export const VERSION = '0.6.1';
 export const DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 export function diceFormula(sides, amount = 1, modifier = 0) {
@@ -10,6 +10,9 @@ export function diceFormula(sides, amount = 1, modifier = 0) {
 }
 
 export const icons = {
+  cursor: '<path d="m5 3 14 9-7 1-3 7L5 3Z M12 13l5 7"/>',
+  target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4 M12 18v4 M2 12h4 M18 12h4"/>',
+  ruler: '<path d="m3 16 13-13 5 5L8 21l-5-5Z M6 13l2 2 M9 10l3 3 M12 7l2 2 M15 4l3 3"/>',
   folder: '<path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11H3Z"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   swords: '<path d="m4 3 12 12 3 1 2 4-4-2-1-3L4 3Zm16 0L8 15l-3 1-2 4 4-2 1-3L20 3ZM5 12l7 7m7-7-7 7"/>',
