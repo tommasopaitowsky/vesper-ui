@@ -1,9 +1,7 @@
-# Vesper 0.7.0
+# Vesper 0.7.1
 
-I controlli token sono disponibili anche in Storia. Il caricamento del mondo rispetta la modalità scelta manualmente, anche con un combattimento già attivo; il passaggio automatico al primo token resta temporaneo.
+Trascina personaggi e creature dai pannelli di destra sulla mappa, anche dalle cartelle, dalla ricerca e dai documenti nei compendi. Oggetti e diari conservano il trascinamento nativo verso le destinazioni supportate da Foundry e dal sistema. Il rilascio e i relativi permessi rimangono gestiti da Foundry; la scena in anteprima non viene attivata.
 
-La tavolozza Personalizzato aggiunge selettori per sfondo e accento, mantenendo i preset esistenti. I colori sono salvati per client e il testo si adatta a sfondi chiari o scuri.
+In Storia, il pannello Personaggi mostra gli Actor accessibili del mondo invece degli account giocatore, mantenendo lo stile dell’elenco. Include PNG e creature non assegnati, usa l’immagine del token prototipo come icona e permette sia l’apertura della scheda sia il trascinamento sulla mappa.
 
-Accanto al titolo della mappa, il GM trova Attiva scena e Richiama tutti (Pull everyone) sulla scena e sul livello correnti. L’apertura dalla galleria resta un’anteprima locale; richiamare tutti non attiva automaticamente la scena.
-
-Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Test automatici con API simulate.
+Compatibilità dichiarata verified 14; versione di riferimento Foundry VTT 14.371. Test con veri eventi HTML5 e API native simulate.

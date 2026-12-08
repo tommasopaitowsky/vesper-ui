@@ -1,5 +1,6 @@
 import { element, icon, avatar } from './ui.mjs';
 import { difficultyCard } from './difficulty-ui.mjs';
+import { bindDocumentDrag } from './document-drag.mjs';
 
 const TABS = [
   ['actors', 'Personaggi', 'people'], ['journal', 'Diari', 'book'],
@@ -85,6 +86,7 @@ export function createWorkspace(root, adapter) {
   }
 
   function entryRow(entry) {
+      const entryTab = tab, entryPack = pack?.id;
       const row = element('button', 'v-work-entry'); row.type = 'button';
       row.dataset.entryId = entry.id;
       const picture = element('span', 'v-work-picture');
@@ -94,10 +96,13 @@ export function createWorkspace(root, adapter) {
       text.append(element('strong', '', entry.name), element('small', '', entry.subtitle || ''));
       const arrow = element('span', 'v-work-entry-arrow'); arrow.innerHTML = icon('arrow');
       row.append(picture, text, arrow);
+      if (entry.kind !== 'pack' && adapter.dragData) bindDocumentDrag(row, {
+        data:() => adapter.dragData(entryTab, entry.id, entryPack), notify:adapter.notify, signal
+      });
       row.addEventListener('click', async () => {
         try {
           if (entry.kind === 'pack') await select('packs', { id:entry.id, name:entry.name });
-          else await adapter.open(tab, entry.id, pack?.id);
+          else await adapter.open(entryTab, entry.id, entryPack);
         } catch (error) { errorMessage(error); }
       }, { signal });
       return row;

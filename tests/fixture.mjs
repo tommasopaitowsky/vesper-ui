@@ -20,7 +20,7 @@ class ApplicationV2 {
     document.body.append(node);this.element=node;ui.windows[this.document.id]=this;Hooks.call('renderApplicationV2',this,node);
   }
 }
-function actor(id,name,allowed=true){const value={id,name,documentName:'Actor',get visible(){return allowed||isGM;},img:'/vesper-ui/assets/portraits/elara.svg',testUserPermission:()=>allowed,sheet:new ApplicationV2()};value.sheet.document=value;return value;}
+function actor(id,name,allowed=true){const value={id,name,documentName:'Actor',get uuid(){return `${this.documentName}.${this.id}`;},toDragData(){return {type:this.documentName,uuid:this.uuid};},get visible(){return allowed||isGM;},img:'/vesper-ui/assets/portraits/elara.svg',testUserPermission:()=>allowed,sheet:new ApplicationV2()};value.sheet.document=value;return value;}
 const hero=actor('hero','Visible Hero');
 const secretActor=actor('hidden','SECRET_ACTOR_NAME',false);
 const user={id:params.get('user')||'player-1',name:'Player One',isGM,active:true,character:hero};
@@ -98,7 +98,7 @@ if(params.has('levels')){
 game.users.activeGM=isGM&&!params.has('secondary')?user:game.users.get('gm');
 game.journal=collection([actor('note','Accessible Journal'),actor('hidden-note','SECRET_JOURNAL_NAME',false)]);for(const doc of game.journal.contents)doc.documentName='JournalEntry';
 game.items=collection([actor('item','Accessible Item'),actor('hidden-item','SECRET_ITEM_NAME',false)]);for(const doc of game.items.contents)doc.documentName='Item';
-const pack=(id,visible)=>({id,collection:id,title:visible?'Accessible Pack':'SECRET_PACK_NAME',documentName:'Actor',metadata:{label:id},visible:visible||isGM,async getIndex(){calls.indexes.push(id);return new Map([['entry',{_id:'entry',name:'Indexed Hero'}]]);},async getDocument(){return actor('indexed-hero','Indexed Hero');}});
+const pack=(id,visible)=>({id,collection:id,title:visible?'Accessible Pack':'SECRET_PACK_NAME',documentName:'Actor',metadata:{label:id},visible:visible||isGM,index:new Map(),getUuid(entryId){return `Compendium.${this.collection}.${this.documentName}.${entryId}`;},async getIndex(){calls.indexes.push(id);this.index=new Map([['entry',{_id:'entry',name:'Indexed Hero'}]]);return this.index;},async getDocument(){calls.packDocuments||=[];calls.packDocuments.push(id);return actor('indexed-hero','Indexed Hero');}});
 game.packs=collection([pack('public-pack',true),pack('hidden-pack',false)]);
 if(params.has('folders')) {
   const folder=(id,name,type,parent=null,options={})=>({id,name,type,folder:parent,sort:0,sorting:'a',expanded:false,...options});
@@ -128,7 +128,7 @@ if(params.has('folders')) {
   const nested=folder('pack-nested','Nested Characters','Actor','pack-internal');
   const internalEmpty=folder('pack-empty','Empty Internal Folder','Actor');
   game.packs.get('public-pack').folders=new Map([['pack-internal',internal],['pack-nested',nested],['pack-empty',internalEmpty]]);
-  game.packs.get('public-pack').getIndex=async(options)=>{calls.indexes.push(['public-pack',options.fields]);return new Map([['entry',{_id:'entry',name:'Indexed Hero',folder:'pack-nested',sort:10}],['root-entry',{_id:'root-entry',name:'Unfiled Index'}]]);};
+  game.packs.get('public-pack').getIndex=async function(options){calls.indexes.push(['public-pack',options.fields]);this.index=new Map([['entry',{_id:'entry',name:'Indexed Hero',folder:'pack-nested',sort:10}],['root-entry',{_id:'root-entry',name:'Unfiled Index'}]]);return this.index;};
 }
 if(params.has('combat')) {
   const fighter=(id,name,{hidden=false,owned=false,actorDocument=hero}={})=>({id,name,hidden,get visible(){return isGM||!hidden;},actor:actorDocument,initiative:id==='hero-fighter'?18:12,testUserPermission:(_user,permission)=>isGM||(permission==='OWNER'?owned:!hidden),img:actorDocument.img,isDefeated:false});

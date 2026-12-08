@@ -24,8 +24,7 @@ const worldsButton=element('button','v-text-button','Esplora D&D, Cthulhu e Cybe
 const people = [
   { name:'Elara Moonwhisper',subtitle:'Elfa · Ranger delle ombre',image:portrait('elara'),active:true,description:'Custode dei sentieri dimenticati. Segue le tracce di una promessa fatta molti inverni fa.' },
   { name:'Dorian Ashford',subtitle:'Umano · Giuramento degli antichi',image:portrait('dorian'),active:true,description:'Porta uno scudo consumato e un nome che nessuno, a Eldhollow, sembra aver dimenticato.' },
-  { name:'Nyx Valemir',subtitle:'Mezzelfa · Tessitrice di incanti',image:portrait('nyx'),active:true,description:'Ascolta le voci tra le pietre. Alcune di quelle voci conoscono il suo vero nome.' },
-  { name:'Il narratore',subtitle:'Custode di questo mondo',image:portrait('gm'),active:true,isGM:true,description:'Dà voce ai luoghi, ai loro abitanti e a ciò che ancora non conoscete.' }
+  { name:'Nyx Valemir',subtitle:'Mezzelfa · Tessitrice di incanti',image:portrait('nyx'),active:true,description:'Ascolta le voci tra le pietre. Alcune di quelle voci conoscono il suo vero nome.' }
 ];
 
 const scenes = [
@@ -73,7 +72,7 @@ function character(person) {
 
 function renderPeople() {
   field(root,'party-list').replaceChildren(...people.map(person => partyRow({...person,onClick:()=>character(person)})));
-  setText(root,'party-count','(3)');
+  setText(root,'party-count',`(${people.length})`);
   avatar(field(root,'player-avatar'),people[0].image,people[0].name);
   setText(root,'player-name',people[0].name);
   setText(root,'player-detail','ELFA · RANGER DELLE OMBRE · LIVELLO 5');

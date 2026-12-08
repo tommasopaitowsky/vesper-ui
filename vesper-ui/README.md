@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.7.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.7.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,15 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Novità nella 0.7.1: trascinamento e personaggi in Storia
+
+- **Trascinamento dai pannelli di destra**: trascina un personaggio o una creatura da Personaggi sulla mappa per posizionare il relativo token. Funziona anche dalle cartelle, dai risultati della ricerca e dai documenti aperti dentro un compendio. Puoi iniziare dal nome o dall’immagine.
+- Anche **Oggetti e Diari** inviano i dati nativi di trascinamento: il comportamento al rilascio, per esempio su una scheda, rimane quello di Foundry e del sistema di gioco. Le cartelle e l’intestazione di un compendio mantengono la loro funzione di navigazione.
+- In **Storia**, il pannello **Personaggi** elenca gli Actor accessibili del mondo, compresi PNG e creature non assegnati a un giocatore. Non crea righe per gli account o per il narratore. Lo stile dell’elenco resta invariato; il sottotitolo indica la cartella, se presente. I personaggi assegnati a giocatori collegati compaiono per primi, poi segue l’ordine alfabetico. L’elenco è scorrevole e conserva la posizione durante gli aggiornamenti.
+- Le icone usano l’**immagine del token prototipo**; per immagini casuali con wildcard o video si usa il ritratto della scheda. Un clic continua ad aprire la scheda originale; trascinare colloca il token attraverso il gestore nativo della mappa.
+
+Vesper prepara i dati del documento e lascia a Foundry la creazione dei token, l’eventuale importazione dal compendio, il livello di destinazione e i permessi di rilascio. Il trascinamento non attiva la scena in anteprima. I documenti privati restano esclusi per i giocatori e l’accesso viene ricontrollato all’inizio del trascinamento.
 
 ## Novità nella 0.7.0
 
@@ -123,7 +132,7 @@ Le etichette sono una stima del budget dell’incontro: non simulano risorse, ta
 ## Cosa fa
 
 - Usa come sfondo il canvas della scena corrente: immagini, video e mappe restano gestiti da Foundry.
-- Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, compagnia, galleria scorrevole delle scene e barra dei comandi.
+- Aggiunge intestazione della scena, chat di sessione, Journal, appunti personali, personaggi del mondo, galleria scorrevole delle scene e barra dei comandi.
 - Offre **Oro antico**, **Verde occulto**, **Neon** e **Personalizzato** con sfondo e accento a scelta, selezionabili in ogni sistema. Le preferenze sono locali al client.
 - In modalità **Storia** lascia spazio alla scena. **Tattica** aggiunge la colonna integrata di Vesper, la chat completa e le tre icone degli strumenti essenziali; le barre originali restano nascoste in entrambe le modalità. Per gli strumenti avanzati, le macro e la navigazione originale premi **Alt+V**. Le scorciatoie native del canvas restano gestite da Foundry.
 - In Storia il pulsante dei pannelli apre il Journal; in Tattica mostra o nasconde la colonna integrata. Audio e gestione completa aprono finestre native separate.
@@ -175,3 +184,5 @@ Un ambiente con API simulate di Foundry v14 verifica filtri per messaggi e scene
 ## Font e licenza
 
 Codice, icone e ritratti vettoriali originali: MIT. Font inclusi: **Cormorant Garamond** e **Manrope**, SIL Open Font License; le licenze complete sono in `assets/fonts/`. Nessun asset dell’interfaccia di Alchemy è incluso.
+
+I controlli della 0.7.1 usano veri eventi HTML5 di trascinamento nell’HUD, con destinazioni native simulate: personaggi in Storia e Tattica, creature non assegnate, cartelle e ricerca, oggetti sulle schede, diari e documenti nei compendi. Verificano anche il mantenimento dei dati aggiunti dal sistema, il trascinamento dall’immagine del token, i permessi aggiornati dopo il rendering e il clic ordinario per aprire la scheda.

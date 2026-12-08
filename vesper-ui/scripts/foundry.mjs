@@ -13,6 +13,7 @@ import {createNativeChat} from './native-chat.mjs';
 import {createPlayTools,nativeToolSnapshot,activateNativeTool} from './play-tools.mjs';
 import {applyNativeAppearance,clearNativeAppearance,DEFAULT_BACKGROUND,DEFAULT_ACCENT} from './theme.mjs';
 import {createSceneActions,sceneCommand} from './scene-actions.mjs';
+import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -259,14 +260,20 @@ function sceneHeading() {
 function party() {
   if (!hud) return;
   const list = field(hud, 'party-list');
-  const users = contents(game.users).filter(user => !user.isGM || user.active);
-  users.sort((a,b) => Number(a.isGM) - Number(b.isGM) || Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
-  list.replaceChildren(...users.map(user => {
-    const actor = permitted(user.character) ? user.character : null;
-    return partyRow({ name: actor?.name || user.name, subtitle: user.isGM ? 'Narratore' : `${user.name}${user.active ? '' : ' · offline'}`, image: actor?.img, active: user.active, isGM: user.isGM,
-      onClick: () => actor ? openSheet(actor) : presentation.notify(user.isGM ? 'Il narratore tesse la storia.' : 'Nessuna scheda accessibile per questo giocatore.') });
+  const scroll = list.scrollTop;
+  const actors = contents(game.actors).filter(actor => actor.visible && permitted(actor));
+  const online = new Set(contents(game.users).filter(user => user.active && !user.isGM).map(user => user.character?.id));
+  actors.sort((a,b) => Number(online.has(b.id)) - Number(online.has(a.id)) || a.name.localeCompare(b.name));
+  list.replaceChildren(...actors.map(actor => {
+    const row = partyRow({ name:actor.name, subtitle:actor.folder?.name || 'Personaggio', image:tokenPortrait(actor), active:online.has(actor.id),
+      onClick:() => { const current = game.actors.get(actor.id); if (current?.visible) openSheet(current); } });
+    row.dataset.actorId = actor.id;
+    bindDocumentDrag(row, { data:() => documentDragData(game, 'actors', actor.id), notify:message => presentation?.notify(message) });
+    return row;
   }));
-  setText(hud, 'party-count', `(${users.filter(user => !user.isGM).length})`);
+  if (!actors.length) list.append(element('p','v-work-empty','Nessun personaggio accessibile.'));
+  list.scrollTop = scroll;
+  setText(hud, 'party-count', `(${actors.length})`);
   const actor = permitted(game.user.character) ? game.user.character : null;
   setText(hud, 'player-name', actor?.name || game.user.name);
   setText(hud, 'player-detail', game.user.isGM ? 'LA STORIA È NELLE TUE MANI' : actor ? 'IL TUO PERSONAGGIO · APRI SCHEDA' : 'SCEGLI UN PERSONAGGIO NELLE IMPOSTAZIONI UTENTE');
@@ -423,7 +430,7 @@ async function mount() {
     });
     workspace = createWorkspace(hud, {
       folderStateKey:`${ID}.folders.${game.world.id}.${game.user.id}`,
-      list:catalogue, open:openCatalogue, combat:combatSnapshot, combatAction,
+      list:catalogue, open:openCatalogue, dragData:(tab,id,packId) => documentDragData(game,tab,id,packId), combat:combatSnapshot, combatAction,
       notify:message => presentation?.notify(message),
       native:tab => nativeTab(directoryMap[tab])
     });
@@ -481,7 +488,8 @@ Hooks.once('ready', async () => {
 });
 
 for (const hook of ['createChatMessage','updateChatMessage','deleteChatMessage']) Hooks.on(hook, messages);
-for (const hook of ['createUser','updateUser','deleteUser','userConnected','updateActor','deleteActor']) Hooks.on(hook, () => { party(); messages(); });
+for (const hook of ['createUser','updateUser','deleteUser','userConnected','createActor','updateActor','deleteActor']) Hooks.on(hook, () => { party(); messages(); });
+for (const hook of ['createFolder','updateFolder','deleteFolder']) Hooks.on(hook, party);
 for (const hook of ['canvasReady','createScene','updateScene','deleteScene']) Hooks.on(hook, scenes);
 for(const hook of ['canvasReady','createLevel','updateLevel','deleteLevel','updateScene'])Hooks.on(hook,()=>levelPicker?.refresh());
 Hooks.on('canvasTearDown',()=>levelPicker?.hide());
