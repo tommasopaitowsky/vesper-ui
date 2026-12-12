@@ -262,7 +262,7 @@ levelPicker=createLevelPicker(root,{
     levelViews.set(sceneId,id);controls.notify('Anteprima del selettore · in Foundry apre il livello della mappa.');
   },notify:controls.notify
 });
-const touchPreferences=createTouchPreferences(root,{snapshot:()=>({active:false,enabled:false,fields:[]}),notify:controls.notify});
+const touchPreferences=createTouchPreferences(root,{snapshot:()=>({backend:'preview',active:false,enabled:false,fields:[]}),notify:controls.notify});
 tablet=createTabletLayout(root,{
  profile:read('layout','auto'),saveProfile:value=>save('layout',value),
  library:async tab=>{updateMode('tactical');await workspace.select(tab);},lore:()=>root.classList.contains('is-tactical')?workspace.select('journal'):workspace.openStory(),closeStory:()=>workspace.closeStory(),

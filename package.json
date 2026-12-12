@@ -1,12 +1,12 @@
 {
   "name": "vesper-workspace",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Development preview and checks for the Vesper Foundry module",
   "scripts": {
     "build": "python3 build.py",
     "preview": "python3 -m http.server 3000 --bind 0.0.0.0 --directory public",
-    "test": "python3 tests/release.py && node tests/tablet.cjs && node tests/tablet-ui.cjs && node tests/difficulty.cjs && node tests/notes.cjs && node tests/combat-mode.cjs && node tests/combat-management.cjs && node tests/manual-initiative.cjs && node tests/theme-scenes.cjs && node tests/campaign.cjs && node tests/levels-combat.cjs && node tests/combat-management-ui.cjs && node tests/manual-initiative-ui.cjs && node tests/tactical-native.cjs && node tests/preferences-scenes-ui.cjs && node tests/document-drag.cjs && node tests/session-actions.cjs && node tests/check.cjs && node tests/corrections.cjs"
+    "test": "python3 tests/release.py && node tests/touch-native.cjs && node tests/touch-native-ui.cjs && node tests/tablet.cjs && node tests/tablet-ui.cjs && node tests/difficulty.cjs && node tests/notes.cjs && node tests/combat-mode.cjs && node tests/combat-management.cjs && node tests/manual-initiative.cjs && node tests/theme-scenes.cjs && node tests/campaign.cjs && node tests/levels-combat.cjs && node tests/combat-management-ui.cjs && node tests/manual-initiative-ui.cjs && node tests/tactical-native.cjs && node tests/preferences-scenes-ui.cjs && node tests/document-drag.cjs && node tests/session-actions.cjs && node tests/check.cjs && node tests/corrections.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -93,7 +93,7 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
   await button('more').tap();assert.equal(await page.locator('.v-tablet-menu [data-tablet-action=pause]').isVisible(),false);await page.locator('.v-tablet-menu [data-tablet-action=tools]').tap();assert.equal(await page.locator('.v-tablet-template-tools').getByRole('button',{name:'Cono',exact:true}).count(),0);
   await button('combat').tap();assert.equal(await page.locator('button.v-initiative-value').count(),0);assert.ok(!(await page.locator('.v-workspace').innerText()).includes('SECRET_COMBATANT_NAME'));
   await button('chat').tap();await page.locator('[data-mode=tactical]').tap();await button('chat').tap();assert.ok(!(await chat.innerText()).includes('NATIVE_GM_SECRET'));
-  await settings();assert.match(await page.locator('.v-touch-preferences').innerText(),/attiva TouchVTT/);await page.keyboard.press('Escape');
+  await settings();assert.match(await page.locator('.v-touch-preferences').innerText(),/Gesti autonomi Vesper/);await page.keyboard.press('Escape');
   const desktop=await browser.newPage({viewport:{width:768,height:1024}});await desktop.goto(`${base}/tests/fixture.html`,{waitUntil:'networkidle'});await desktop.waitForFunction(()=>window.fixtureReady);assert.equal(await desktop.locator('#vesper-ui').evaluate(node=>node.classList.contains('is-tablet')),false,'Small screens with a mouse keep the existing desktop layout');await desktop.close();
   await page.goto(base,{waitUntil:'networkidle'});assert.equal(await page.locator('.is-tablet').count(),1);await button('lore').tap();await panel('workspace');await page.keyboard.press('Escape');await panel('');
   assert.deepEqual(errors,[]);

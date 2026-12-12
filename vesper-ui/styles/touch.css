@@ -1,0 +1,17 @@
+.vesper-root .v-touch-actions{margin-top:14px;padding-top:12px;border-top:1px solid var(--v-line)}
+.vesper-root .v-touch-actions h3{margin-bottom:10px;font:400 22px var(--v-serif)}
+.vesper-root .v-touch-actions button{width:100%;margin-bottom:8px;min-height:44px;padding:8px}
+.vesper-root .v-touch-actions button[aria-pressed=true]{border-color:var(--v-accent);background:rgba(var(--v-accent-rgb),.14);color:var(--v-accent)}
+.vesper-root .v-touch-native-hud{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(var(--v-tablet-top,0px) + var(--v-tablet-height,100dvh) - 86px - env(safe-area-inset-bottom));transform:translateY(-100%);display:grid;grid-template-columns:repeat(4,44px);gap:8px;padding:12px;max-width:calc(100vw - 24px);background:var(--v-ink);color:var(--v-text);border:1px solid var(--v-line);border-radius:10px;pointer-events:auto;z-index:11;box-shadow:0 6px 24px #0005}
+.vesper-root .v-touch-native-hud[data-side=left]{right:auto;left:max(12px,env(safe-area-inset-left))}
+.vesper-root[data-palette=custom] .v-touch-native-hud{background:rgba(var(--v-bg-rgb),.98)}
+.vesper-root .v-touch-native-hud p{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere;margin:0 0 2px}
+.vesper-root .v-touch-native-hud button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--v-line);border-radius:6px;color:var(--v-accent)}
+.vesper-root:not(.is-tablet) :is(.v-touch-actions,.v-touch-native-hud){display:none!important}
+.vesper-root.is-immersed .v-touch-native-hud{visibility:hidden;pointer-events:none}
+body.vesper-touch-native .vesper-window :is(.window-header,.window-resize-handle,.window-resizable-handle){touch-action:none}
+body.vesper-touch-native :is(.application,.app) [draggable=true]{touch-action:none}
+.v-touch-drag-ghost{position:fixed;top:0;left:0;z-index:10000;max-width:230px;padding:10px 16px;pointer-events:none;border:1px solid var(--vesper-core-line,#d0b78255);border-radius:6px;background:var(--vesper-core-background,#142120);color:var(--vesper-core-text,#e5e3d8);font:14px 'Vesper Sans',sans-serif;box-shadow:0 8px 24px #0005}
+body.vesper-touch-native #token-hud .v-touch-rotation{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:6px;background:var(--vesper-core-background,#142120);border:1px solid var(--vesper-core-line);border-radius:8px;pointer-events:auto}
+body.vesper-touch-native #token-hud .v-touch-rotation button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--vesper-core-line);color:var(--vesper-core-accent);border-radius:4px;touch-action:manipulation}
+body.vesper-touch-native #token-hud .v-touch-rotation svg{width:18px;height:18px;transform:rotate(var(--v-direction))}

@@ -17,7 +17,8 @@ import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.m
 import {createSessionActions,sessionAvailability,sessionCommand} from './session-actions.mjs';
 import {setManualInitiative} from './manual-initiative.mjs';
 import {createTabletLayout} from './tablet.mjs';
-import {createTouchPreferences,touchState,setTouchPreference,templateTouchTools,activateTemplateTouchTool} from './touch-integration.mjs';
+import {createTouchPreferences,touchState,setTouchPreference,templateTouchTools,activateTemplateTouchTool,registerTouchSettings} from './touch-integration.mjs';
+import {createNativeTouch} from './touch-native.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -36,6 +37,7 @@ let sceneActions;
 let sessionActions;
 let tablet;
 let touchPreferences;
+let nativeTouch;
 let appearanceValues;
 const windowApps=new WeakMap();
 const get = key => game.settings.get(ID, key);
@@ -372,6 +374,7 @@ function decorateWindow(app, html) {
 function unmount() {
   notes?.flush();
   ++messageRevision;
+  nativeTouch?.dispose();nativeTouch=undefined;
   tablet?.dispose();tablet=undefined;
   touchPreferences?.dispose();touchPreferences=undefined;
   nativeChat?.dispose();nativeChat=undefined;
@@ -470,6 +473,7 @@ async function mount() {
     touchPreferences=createTouchPreferences(hud,{snapshot:()=>touchState(game),save:(key,value)=>setTouchPreference(game,key,value),notify:message=>presentation?.notify(message)});
     tablet=createTabletLayout(hud,{
       profile:get('layout'),saveProfile:value=>game.settings.set(ID,'layout',value),
+      changed:()=>nativeTouch?.refresh(),
       library:async tab=>{if(!hud.classList.contains('is-tactical')){await game.settings.set(ID,'mode','tactical');mode('tactical');}await workspace.select(tab);},
       lore:()=>hud.classList.contains('is-tactical')?workspace.select('journal'):workspace.openStory(),closeStory:()=>workspace.closeStory(),
       combat:combatSnapshot,isGM:()=>game.user.isGM,paused:()=>game.paused,
@@ -479,6 +483,7 @@ async function mount() {
       fitWindows:()=>{for(const node of document.querySelectorAll('.application,.app'))tablet?.fitWindow(windowApps.get(node)||{},node);},
       notify:message=>presentation?.notify(message)
     });
+    nativeTouch=createNativeTouch(hud,{game,canvas:()=>canvas,preferences:()=>touchState(game),profile:()=>tablet?.active,windowApp:node=>windowApps.get(node),closePanels:()=>tablet?.close(false),notify:message=>presentation?.notify(message),activate:async(control,tool)=>{if(canvas?.ready===false)throw new Error('Attendi che la mappa sia pronta.');if(control==='tokens')await activateNativeTool(ui.controls,control,tool);else await activateTemplateTouchTool(ui.controls,tool);}});
     for (const node of document.querySelectorAll('.application,.app')) decorateWindow(windowApps.get(node)||{}, node);
     party(); scenes(); await messages(); refreshThreat();await syncCombatMode(false,undefined,true);
   } catch (error) {
@@ -489,6 +494,7 @@ async function mount() {
 
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
+  registerTouchSettings(game,()=>{touchPreferences?.refresh();nativeTouch?.refresh();});
   register('enabled', { name:'VESPER.Enabled', hint:'VESPER.EnabledHint', scope:'client', config:true, type:Boolean, default:true, onChange: value => value ? mount() : unmount() });
   register('layout',{name:'Layout del dispositivo',hint:'Automatico riconosce i tablet al tocco in entrambi gli orientamenti. Puoi scegliere manualmente Desktop o Tablet.',scope:'client',config:true,type:String,choices:{auto:'Automatico',desktop:'Desktop',tablet:'Tablet'},default:'auto',onChange:value=>tablet?.setProfile(value)});
   register('palette', { name:'VESPER.Palette', hint:'VESPER.PaletteHint', scope:'client', config:true, type:String, choices:{gold:'VESPER.Gold',occult:'VESPER.Occult',neon:'VESPER.Neon',custom:'Personalizzato'}, default:'gold', onChange:palette=>appearance({palette}) });
@@ -536,7 +542,9 @@ Hooks.on('renderChatLog',()=>nativeChat?.refresh());
 for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','updateUser'])Hooks.on(hook,()=>playTools?.refresh());
 for (const hook of ['canvasReady','updateUser','createActor','updateActor','deleteActor','createJournalEntry','updateJournalEntry','deleteJournalEntry','createItem','updateItem','deleteItem','createFolder','updateFolder','deleteFolder','updateCompendium','createCompendium','deleteCompendium','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant']) Hooks.on(hook, () => workspace?.refresh());
 Hooks.on('updateSetting', setting => { if (setting.key === 'core.compendiumConfiguration') return workspace?.refresh(); });
-Hooks.on('updateSetting',setting=>{if(setting.key?.startsWith('touch-vtt.')){touchPreferences?.refresh();tablet?.refresh();}});
+Hooks.on('updateSetting',setting=>{if(setting.key?.startsWith('touch-vtt.')){touchPreferences?.refresh();tablet?.refresh();nativeTouch?.refresh();}});
+Hooks.on('renderTokenHUD',(app,html)=>nativeTouch?.decorateTokenHUD(app,html instanceof HTMLElement?html:html?.[0]||app.element));
+for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','controlToken','updateToken','deleteToken','canvasPan'])Hooks.on(hook,()=>nativeTouch?.refresh());
 for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','pauseGame','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant','updateUser'])Hooks.on(hook,()=>tablet?.refresh());
 for (const hook of ['canvasReady','updateUser','userConnected','updateActor','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant']) Hooks.on(hook, () => {difficulty?.schedule();refreshThreat();});
 Hooks.on('updateToken', (_token,changes) => {if (['disposition','actorId','hidden','delta'].some(key=>Object.hasOwn(changes,key))) difficulty?.schedule();});

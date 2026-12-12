@@ -9,7 +9,7 @@ const assert=require('node:assert/strict');
  for(const change of [{coarse:false},{touchPoints:0},{width:2560,height:1440}])assert.equal(tabletProfile('auto',{...device,...change}),false);
  const registry=new Map(),values=new Map(),writes=[];
  const game={modules:new Map(),settings:{settings:registry,get:(_id,key)=>values.get(key),set:async(id,key,value)=>{writes.push({id,key,value});values.set(key,value);return value;}}};
- assert.equal(touchState(game).active,false);assert.deepEqual(touchState(game).fields,[]);
+ assert.equal(touchState(game).backend,'native');assert.deepEqual(touchState(game).fields,[]);
  game.modules.set('touch-vtt',{active:true,version:'2.3.13',compatibility:{verified:'13.351'}});
  assert.equal(touchState(game).active,true);assert.equal(touchState(game).fields.length,0,'Unknown versions do not invent settings');
  for(const [key,value,choices] of [['gestureMode','combined',{combined:'Combined',split:'Split',off:'Off'}],['easyTarget','single',{single:'Single',off:'Off'}],['core',true]]){

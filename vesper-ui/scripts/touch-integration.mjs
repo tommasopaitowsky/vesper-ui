@@ -7,9 +7,32 @@ const OPTIONS=[
  ['directionalArrows','Rotazione token',{on:'Frecce nel menu del token',off:'Disattivata'}],
  ['measurementHud','Misura con tappe',{right:'Comandi a destra',left:'Comandi a sinistra',off:'Disattivata'}]
 ];
+const NATIVE='vesper-ui';
+const cached=new WeakMap();
+const nativeKey=key=>`touch${key[0].toUpperCase()}${key.slice(1)}`;
+export function registerTouchSettings(game,changed=()=>{}){
+ const values=new Map();cached.set(game,values);
+ for(const [key,label,choices]of [['enabled','Motore touch Vesper',{on:'Attivo nel profilo Tablet',off:'Disattivato'}],...OPTIONS]){
+  const name=nativeKey(key),defaultValue={enabled:'on',gestureMode:'combined',easyTarget:'single',directionalArrows:'on',measurementHud:'right'}[key];
+  const change=name=>value=>{values.set(name,value);changed();};
+  game.settings.register(NATIVE,name,{name:label,hint:'Controlli touch autonomi di Vesper. Non richiedono TouchVTT.',scope:'client',config:true,type:String,choices,default:defaultValue,onChange:change(name)});
+  game.settings.register(NATIVE,`${name}Override`,{name:`Touch · ${label} per tutti`,hint:'Il GM può imporre questa preferenza ai client. Automatico mantiene la scelta personale.',scope:'world',config:true,type:String,choices:{override_off:'Preferenza personale',...choices},default:'override_off',onChange:change(`${name}Override`)});
+ }
+}
+function nativeState(game){
+ const read=key=>cached.get(game)?.has(key)?cached.get(game).get(key):game.settings.get(NATIVE,key);
+ const fields=[];
+ for(const [key,label,choices]of [['enabled','Motore touch Vesper',{on:'Attivo nel profilo Tablet',off:'Disattivato'}],...OPTIONS]){
+  const name=nativeKey(key);if(!game.settings.settings?.has(`${NATIVE}.${name}`))continue;
+  const override=read(`${name}Override`),locked=override!==undefined&&override!=='override_off';
+  fields.push({key,label,choices,locked,value:locked?override:read(name)});
+ }
+ return {backend:'native',active:true,enabled:fields.find(field=>field.key==='enabled')?.value==='on',version:'',verified:'14',fields};
+}
 
 export function touchState(game){
  const module=game.modules.get(ID),active=Boolean(module?.active),registry=game.settings.settings;
+ if(!active)return nativeState(game);
  const fields=[];
  for(const [key,label,choices] of OPTIONS){
   const config=registry?.get(`${ID}.${key}`);if(!active||config?.scope!=='client')continue;
@@ -20,16 +43,16 @@ export function touchState(game){
  }
  const coreOverride=active&&registry?.has(`${ID}.core_override`)?game.settings.get(ID,'core_override'):'override_off';
  const core=coreOverride==='on'?true:coreOverride==='off'?false:active&&registry?.has(`${ID}.core`)?game.settings.get(ID,'core'):true;
- return {active,enabled:active&&core!==false,version:module?.version||'',verified:module?.compatibility?.verified||'',fields};
+ return {backend:'external',active,enabled:active&&core!==false,version:module?.version||'',verified:module?.compatibility?.verified||'',fields};
 }
 
 export async function setTouchPreference(game,key,value){
- const field=touchState(game).fields.find(field=>field.key===key);
+ const state=touchState(game),field=state.fields.find(field=>field.key===key);
  if(!field||field.locked||!Object.hasOwn(field.choices,value))throw new Error('Questa preferenza touch non è modificabile: controlla le impostazioni del GM.');
- return game.settings.set(ID,key,value);
+ return game.settings.set(state.backend==='native'?NATIVE:ID,state.backend==='native'?nativeKey(key):key,value);
 }
 
-/** A settings/visual bridge only. TouchVTT remains the sole gesture engine. */
+/** Native Vesper preferences; keep the external bridge while TouchVTT is still active. */
 export function createTouchPreferences(root,{snapshot,save,notify}){
  const abort=new AbortController();const {signal}=abort;
  const section=element('section','v-touch-preferences');
@@ -39,8 +62,8 @@ export function createTouchPreferences(root,{snapshot,save,notify}){
  let signature;
  function refresh(){
   const state=snapshot(),key=JSON.stringify(state);if(key===signature)return;signature=key;
-  status.textContent=state.enabled?`TouchVTT ${state.version} attivo · gesti gestiti da TouchVTT.`:state.active?'TouchVTT è attivo ma i gesti sono disabilitati. Riattiva le sue funzioni principali e ricarica Foundry.':'Per i gesti della mappa attiva TouchVTT in Gestione moduli. Il layout Tablet funziona anche senza il modulo.';
-  if(state.active&&state.verified)status.textContent+=` Compatibilità dichiarata da TouchVTT: ${state.verified}.`;
+  status.textContent=state.backend==='preview'?'Anteprima del layout Tablet. I gesti autonomi sono disponibili nel mondo Foundry.':state.backend==='native'?(state.enabled?'Gesti autonomi Vesper · attivi nel profilo Tablet. TouchVTT non è necessario.':'Motore touch Vesper disattivato. Il layout Tablet rimane disponibile.'):`TouchVTT ${state.version} è ancora attivo. Disattivalo in Gestione moduli e ricarica il mondo per usare i gesti autonomi Vesper. Un solo motore gestisce il tocco.`;
+  if(state.backend==='external'&&state.verified)status.textContent+=` Compatibilità dichiarata da TouchVTT: ${state.verified}.`;
   fields.replaceChildren();help.hidden=!state.enabled;
   for(const field of state.fields){
    const label=element('label','v-touch-setting');const caption=element('span','',field.label+(field.locked?' · gestita dal GM':''));const select=element('select');select.setAttribute('aria-label',field.label);select.dataset.touchSetting=field.key;

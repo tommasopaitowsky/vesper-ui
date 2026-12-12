@@ -8,7 +8,7 @@ export function tabletProfile(profile,{width,height,coarse,touchPoints}){
  return Boolean(coarse&&touchPoints>0&&Math.min(width,height)<=1280);
 }
 
-/** Layout coordinator only: native canvas / TouchVTT retain all pointer handling. */
+/** Layout coordinator; pointer handling belongs to the separate touch controller. */
 export function createTabletLayout(root,adapter={}){
  const abort=new AbortController(),{signal}=abort;
  let profile=adapter.profile||'auto',enabled=false,frame,disposed=false,opener;
@@ -30,7 +30,7 @@ export function createTabletLayout(root,adapter={}){
  more.append(element('h2','','Il tuo tavolo'));
  for(const [id,label,glyph] of [['tools','Selezione, bersagli e misura','cursor'],['party','Personaggi e scene','people'],['library','Biblioteca tattica','library'],['notes','Appunti personali','book'],['audio','Playlist audio','audio'],['touch-prefs','Gesti e preferenze','settings']])actionButton(more,id,label,glyph);
  const pause=actionButton(more,'pause','Pausa / Riprendi','eye');
- tools.append(element('h2','','Controlli al tocco'),element('p','v-settings-description','Seleziona, scegli bersagli o misura. I gesti della mappa sono gestiti da TouchVTT.'));
+ tools.append(element('h2','','Controlli al tocco'),element('p','v-settings-description','Seleziona, scegli bersagli o misura. Vesper gestisce i gesti senza moduli aggiuntivi.'));
  const primaryHost=element('div','v-tablet-primary-tools'),templateHost=element('div','v-tablet-template-tools'),utilityHost=element('div','v-tablet-touch-host');
  tools.append(primaryHost,element('h3','','Aree'),templateHost,utilityHost);actionButton(tools,'touch-prefs','Preferenze dei gesti','settings');
  scene.append(element('h2','','Mappa e livelli'));
@@ -128,6 +128,7 @@ export function createTabletLayout(root,adapter={}){
    if(!toolItems.length)templateHost.append(element('p','v-settings-description','Nessuno strumento area disponibile per questo utente.'));
   }
   renderPanels();
+  adapter.changed?.(enabled);
  }
  function setProfile(value){profile=['auto','desktop','tablet'].includes(value)?value:'auto';select.value=profile;resize();}
  function resize(){

@@ -2,7 +2,7 @@
 
 Modulo di interfaccia per **Foundry VTT 14**, sviluppato prendendo come riferimento la cura tipografica e compositiva degli esempi di Alchemy: titoli serif, testi puliti, divisori oro tenue, pannelli trasparenti e spazio per l’immagine della scena.
 
-Versione di riferimento: **14.371**. Il modulo include i font e non richiede altri moduli per il layout. I gesti del canvas su tablet usano TouchVTT, opzionale. Il manifesto dichiara `minimum: "14"`, `verified: "14"` e `maximum: "14"`.
+Versione di riferimento: **14.371**. Il modulo include i font e i controlli touch autonomi: non richiede altri moduli. Il manifesto dichiara `minimum: "14"`, `verified: "14"` e `maximum: "14"`.
 
 ## Installazione e aggiornamenti da GitHub
 
@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.8.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.9.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -24,7 +24,7 @@ Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’install
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
 
-## Novità nella 0.8.0: profilo Tablet e integrazione TouchVTT
+## Tablet e comandi touch · dalla 0.9.0 senza dipendenze
 
 In **Ingranaggio → Aspetto → Layout del dispositivo** scegli **Automatico**, **Desktop** o **Tablet**. La scelta è personale per quel client; non cambia lo schermo degli altri utenti. Automatico riconosce un dispositivo con puntatore principale al tocco e lato corto fino a 1280 pixel CSS, in entrambi gli orientamenti. Un computer con mouse conserva il layout desktop; sui dispositivi ibridi puoi scegliere Tablet manualmente. La stessa preferenza è nelle impostazioni native del modulo.
 
@@ -36,13 +36,27 @@ Il profilo Tablet, disponibile a GM e giocatori, lascia libera la mappa: intesta
 - I comandi principali hanno bersagli di almeno 44 px. Le finestre native con intestazione vengono contenute nello schermo e adattate quando cambia lo spazio visibile, anche con la tastiera virtuale. Al ritorno a Desktop o con Alt+V vengono ripristinate le posizioni iniziali.
 - Nell’editor delle iniziative il GM trova **Salva** e **Annulla** al tocco, oltre a Invio ed Escape. Nelle liste si **scorre sui nomi** e si **trascina dal ritratto**: il payload del documento rimane quello nativo di Foundry.
 
-### TouchVTT
+### Gesti autonomi Vesper
 
-Vesper integra i controlli e l’aspetto di [TouchVTT](https://github.com/Aioros/touch-vtt), che deve restare attivo per i gesti: zoom/spostamento con più dita, trascinamento dei token, pressione prolungata, bersagli, rotazione e misura con tappe. Non viene installata né duplicata una seconda gestione dei gesti.
+**Aggiorna Vesper, disattiva TouchVTT da Gestione moduli e ricarica il mondo.** Il motore touch originale di Vesper è attivo inizialmente nel profilo Tablet. Se TouchVTT è ancora attivo, Vesper gli lascia la gestione dei gesti e lo segnala nelle impostazioni: i due motori non elaborano contemporaneamente gli stessi eventi. Non serve disinstallare TouchVTT per fare la prova.
 
-In **Aspetto → Comandi al tocco** puoi modificare le preferenze client registrate da TouchVTT per zoom/spostamento, bersagli, frecce di rotazione e posizione della misura. Le impostazioni forzate dal GM sono visibili ma bloccate; Vesper non modifica le regole del mondo. I pulsanti originali di TouchVTT vengono conservati con i loro gestori e ricollocati nel pannello strumenti. Gli strumenti area disponibili, incluso l’eventuale strumento gomma di TouchVTT, usano i controlli nativi con i permessi dell’utente. Alt+V ripristina le barre nelle posizioni originali.
+- **Un dito** seleziona e trascina i token con il flusso nativo di Foundry. Il rilascio completa il movimento normale. Un doppio tap conserva la funzione nativa del doppio clic.
+- **Due dita** eseguono pinch e spostamento della mappa. La preferenza **Separati** usa due dita per lo zoom e tre per spostare. L’arrivo di un secondo dito annulla un trascinamento in corso senza spostare il token.
+- **Pressione prolungata, circa mezzo secondo**: clic destro nativo, HUD del token o menu contestuale nelle liste native. Le otto frecce aggiunte al menu del token impostano l’orientamento con `PlaceableObject.rotate`.
+- I giocatori possono scegliere **un bersaglio** o **più bersagli** toccando un token visibile non proprio, con lo strumento Selezione. Il GM conserva la selezione normale e il comando Bersagli. Gli oggetti nascosti alla vista dell’utente non vengono intercettati.
+- **Finestre native**: trascina l’intestazione per spostarle e l’angolo di ridimensionamento per cambiarne la misura. Lo spazio disponibile segue anche la tastiera virtuale.
+- **Documenti**: trascina dai ritratti nelle liste Vesper; i nomi restano scorrevoli con un dito. Anche gli elementi nativi dichiarati trascinabili inviano il loro payload originale a canvas e schede. Nelle liste native di elementi trascinabili puoi scorrere con due dita.
 
-L’integrazione è stata preparata sulle impostazioni e sui controlli di **TouchVTT 2.3.13**, che dichiara compatibilità **13.351**. Vesper mantiene verified 14; non estende la dichiarazione di compatibilità del modulo esterno. Senza TouchVTT rimangono il layout compatto e i controlli nativi, ma Vesper non fornisce autonomamente i gesti del canvas. Il collaudo con API simulate e input touch Chromium copre impaginazione, azioni, scorrimento e ripristino; pinch, pressione prolungata e trascinamento con TouchVTT richiedono ancora una prova su un tablet e sul mondo reale.
+In **Altro → Strumenti** trovi gli strumenti di selezione, bersagli, misura e aree e due comandi aggiuntivi:
+
+- **Percorso con tappe**: attivalo, trascina un token e rilascialo. Foundry conserva l’anteprima; il pannello compatto offre **Aggiungi tappa, Togli ultima tappa, Muovi lungo il percorso, Annulla percorso**. Toccare la mappa modifica la destinazione senza confermare lo spostamento. Il movimento confermato usa lo stesso flusso nativo della 14.
+- **Rimuovi un’area**: seleziona il comando e tocca un’area che puoi eliminare. I controlli rispettano proprietà, blocchi e pausa del gioco. Non richiede il tasto Canc.
+
+Con **Misura distanze**, il rilascio mantiene il righello e apre lo stesso pannello di tappe. **Muovi lungo il percorso** richiede un solo token controllato e una misura iniziata su quel token: usa `TokenDocument.move` della 14, conserva la quota relativa e lascia a Foundry collisioni, terreno e limiti di movimento. Toccare un campo o una finestra nativa annulla un’anteprima trattenuta, evitando che un rilascio nell’interfaccia sposti un token.
+
+In **Aspetto → Comandi al tocco** puoi disattivare il motore, scegliere i gesti, i bersagli, le frecce e il lato del pannello di misurazione. Sono preferenze client proprie di Vesper. Il GM può imporre ciascuna preferenza dal pannello nativo delle impostazioni; i campi imposti sono bloccati per il client. Il passaggio a Desktop o Alt+V disattiva i gesti Vesper e ripristina gli stili del canvas.
+
+Il motore è codice originale MIT. Le prove automatiche senza TouchVTT coprono pinch, spostamento, selezione, annullamento, pressione prolungata, rotazione, percorsi, aree, documenti, finestre e permessi con API simulate. Una verifica locale usa anche la classe di interazione della build 14.371 e Pixi 7.4.3; i relativi file di Foundry non vengono inclusi nel progetto o nello ZIP. Rimane necessario il collaudo nel mondo reale su Safari/iPadOS o Android e con i sistemi installati.
 
 ## Novità nella 0.7.4: modifica manuale delle iniziative
 

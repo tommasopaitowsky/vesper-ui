@@ -1,6 +1,6 @@
 const dragStates=new WeakMap();
 
-/** TouchVTT can drag portraits while the text column keeps native scrolling. */
+/** The touch engine drags portraits while the text column keeps native scrolling. */
 export function adaptDocumentDrag(node,tablet){
   let state=dragStates.get(node);
   if(!state){const handle=node.querySelector('.v-avatar,.v-work-picture');if(!handle)return;state={handle,draggable:node.draggable,handleDraggable:handle.draggable,title:node.title,handleTitle:handle.title};dragStates.set(node,state);}

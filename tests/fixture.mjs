@@ -291,5 +291,6 @@ class InitiativeActor {constructor(name){this.name=name;}getInitiativeRoll(){ret
 class InitiativeCombatant extends InitiativeActor {}
 globalThis.CONFIG={ChatMessage:{documentClass:{getSpeaker:()=>({actor:'hero'})}},JournalEntry:{documentClass:Journal},Folder:{documentClass:Folder},Actor:{documentClass:InitiativeActor},Combatant:{documentClass:InitiativeCombatant}};
 if(params.has('many-scenes'))for(let index=0;index<10;index++)game.scenes.contents.push(scene(`map-${index}`,`Adventure map ${index}`,{navigation:true}));
+if(params.has('native-touch'))await import('./touch-fixture.mjs');
 await import('/vesper-ui/scripts/foundry.mjs');
 await Hooks.call('init');game.ready=true;await Hooks.call('ready');globalThis.fixtureReady=true;
