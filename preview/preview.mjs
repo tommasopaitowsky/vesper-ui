@@ -5,6 +5,8 @@ import { difficultyCard } from '../vesper-ui/scripts/difficulty-ui.mjs';
 import {createScenePreview} from '../vesper-ui/scripts/scene-preview.mjs';
 import {createLevelPicker} from '../vesper-ui/scripts/levels.mjs';
 import {parseInitiative} from '../vesper-ui/scripts/manual-initiative.mjs';
+import {createTabletLayout} from '../vesper-ui/scripts/tablet.mjs';
+import {createTouchPreferences} from '../vesper-ui/scripts/touch-integration.mjs';
 
 const root = createHUD({ preview: true,editableCampaign:true });
 document.body.append(root);
@@ -38,6 +40,8 @@ let currentScene = scenes[0];
 scenes.find(scene=>scene.id==='tower').levels=[{id:'crypt',name:'Le cripte'},{id:'ground',name:'Piano terra'},{id:'spire',name:'La guglia'}];
 const levelViews=new Map();
 let levelPicker;
+let tablet;
+let demoPaused=false;
 let count = 0;
 let audio;
 let ambienceOn = false;
@@ -94,6 +98,7 @@ function changeScene(scene) {
 }
 
 function updateMode(mode) {
+  tablet?.close(false);
   root.classList.remove('show-story-library');
   setMode(root,mode);document.body.classList.toggle('preview-tactical',mode==='tactical');document.querySelector('.preview-map-token').hidden=mode!=='tactical';
   if (mode === 'tactical' && !demoCombatShown) {
@@ -159,6 +164,7 @@ function systemDialog() {
 
 const controls=wirePresentation(root,{
   mode:updateMode,
+  escape:()=>tablet?.close(false),
   appearance(key,value){appearance[({customBackground:'background',customAccent:'accent'})[key]||key]=value;save('appearance',appearance);},
   notes(text){setText(root,'notes-state',save('notes',text)?'Salvato su questo dispositivo.':'Salvataggio non disponibile in questo browser.');},
   campaign(value){Object.assign(campaign,value);save('campaign',campaign);setCampaign(root,campaign.title,campaign.tagline);},
@@ -256,6 +262,13 @@ levelPicker=createLevelPicker(root,{
     levelViews.set(sceneId,id);controls.notify('Anteprima del selettore · in Foundry apre il livello della mappa.');
   },notify:controls.notify
 });
+const touchPreferences=createTouchPreferences(root,{snapshot:()=>({active:false,enabled:false,fields:[]}),notify:controls.notify});
+tablet=createTabletLayout(root,{
+ profile:read('layout','auto'),saveProfile:value=>save('layout',value),
+ library:async tab=>{updateMode('tactical');await workspace.select(tab);},lore:()=>root.classList.contains('is-tactical')?workspace.select('journal'):workspace.openStory(),closeStory:()=>workspace.closeStory(),
+ combat:()=>demoCombat?{...demoCombat,currentName:demoCombat.started?demoCombat.combatants[demoCombat.turn]?.name:undefined}:null,
+ isGM:()=>true,paused:()=>demoPaused,pause:()=>{demoPaused=!demoPaused;},notify:controls.notify
+});
 renderPeople();changeScene(scenes[0]);
 [
   {name:'Il narratore',time:'21:04',text:'La nebbia si apre. Oltre il ponte, Eldhollow emerge dal silenzio. Alle finestre non c’è una sola luce.',image:portrait('gm')},
@@ -266,4 +279,4 @@ renderPeople();changeScene(scenes[0]);
 requestAnimationFrame(()=>{field(root,'feed').scrollTop=0;});
 
 // The preview is self-contained: all visual assets and fonts are served locally.
-window.addEventListener('pagehide',()=>{audio?.close();workspace.dispose();scenePreview.dispose();levelPicker.dispose();controls.dispose();});
+window.addEventListener('pagehide',()=>{audio?.close();tablet.dispose();touchPreferences.dispose();workspace.dispose();scenePreview.dispose();levelPicker.dispose();controls.dispose();});

@@ -227,7 +227,13 @@ export function createWorkspace(root, adapter) {
         else if(!edit.pending){initiativeEdit=undefined;await refresh();focusInitiative(fighter.id);}
       },{signal});
       input.addEventListener('blur',()=>{if(!renderingCombat&&input.isConnected&&initiativeEdit===edit&&!edit.pending)saveInitiative(edit);},{signal});
-      return input;
+      const wrapper=element('span','v-initiative-editor'),actions=element('span','v-initiative-touch-actions');
+      for(const [label,glyph,save]of [['Salva iniziativa','check',true],['Annulla modifica iniziativa','close',false]]){
+        const button=element('button');button.type='button';button.disabled=busy;button.setAttribute('aria-label',label);button.title=label;button.innerHTML=icon(glyph);
+        button.addEventListener('pointerdown',event=>event.preventDefault(),{signal});
+        button.addEventListener('click',async event=>{event.stopPropagation();if(save)await saveInitiative(edit);else if(!edit.pending){initiativeEdit=undefined;await refresh();focusInitiative(fighter.id);}},{signal});actions.append(button);
+      }
+      wrapper.append(input,actions);return wrapper;
     }
     const control=element(editable?'button':'span','v-initiative-value',Number.isFinite(fighter.initiative)?String(fighter.initiative):'—');
     control.setAttribute('aria-label',editable?`Modifica iniziativa di ${fighter.name}`:`Iniziativa ${fighter.initiative??'da tirare'}`);

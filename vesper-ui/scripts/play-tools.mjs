@@ -17,7 +17,7 @@ export async function activateNativeTool(controls,control,tool,event){
   await controls.activate({control,tool,event});
 }
 
-export function createPlayTools(root,{snapshot,activate,ready=()=>true,notify}){
+export function createPlayTools(root,{snapshot,activate,ready=()=>true,notify,activated}){
   const abort=new AbortController();const {signal}=abort;
   const panel=element('nav','v-play-tools');panel.setAttribute('role','toolbar');panel.setAttribute('aria-label','Controlli token');root.append(panel);
   let busy=false;
@@ -34,7 +34,7 @@ export function createPlayTools(root,{snapshot,activate,ready=()=>true,notify}){
   panel.addEventListener('click',async event=>{
     const button=event.target.closest('[data-play-tool]');if(!button||button.disabled||busy)return;
     const [control,tool]=button.dataset.playTool.split(':');busy=true;refresh();
-    try{await activate(control,tool,event);}catch(error){notify?.(error.message||'Impossibile attivare lo strumento.');}finally{busy=false;refresh();}
+    try{await activate(control,tool,event);activated?.();}catch(error){notify?.(error.message||'Impossibile attivare lo strumento.');}finally{busy=false;refresh();}
   },{signal});
   refresh();return {refresh,dispose(){abort.abort();root.classList.remove('has-play-tools');panel.remove();}};
 }

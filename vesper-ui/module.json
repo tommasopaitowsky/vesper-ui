@@ -2,15 +2,41 @@
   "id": "vesper-ui",
   "title": "Vesper · Cinematic UI",
   "description": "Un’interfaccia cinematica con tipografia editoriale, divisori sottili e pannelli discreti. Prototipo per Foundry VTT 14.",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "socket": true,
-  "compatibility": { "minimum": "14", "verified": "14", "maximum": "14" },
-  "authors": [{ "name": "Vesper" }],
-  "esmodules": ["scripts/foundry.mjs"],
-  "styles": ["styles/vesper.css", "styles/foundry.css", "styles/panels.css", "styles/sheets.css", "styles/tactical.css", "styles/custom.css"],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Vesper"
+    }
+  ],
+  "esmodules": [
+    "scripts/foundry.mjs"
+  ],
+  "styles": [
+    "styles/vesper.css",
+    "styles/foundry.css",
+    "styles/panels.css",
+    "styles/sheets.css",
+    "styles/tactical.css",
+    "styles/custom.css",
+    "styles/tablet.css"
+  ],
   "languages": [
-    { "lang": "it", "name": "Italiano", "path": "lang/it.json" },
-    { "lang": "en", "name": "English", "path": "lang/en.json" }
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
   ],
   "license": "LICENSE"
 }

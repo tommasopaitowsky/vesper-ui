@@ -2,6 +2,7 @@
 const listeners = new Map();
 const registrations = new Map();
 const settings = new Map();
+const settingConfigs=new Map();
 const params = new URLSearchParams(location.search);
 const isGM = params.has('gm');
 globalThis.calls = { sheets:[], commands:[], rolls:[], tabs:[], rendered:[], rawReads:0, notifications:[], indexes:[], combatActions:[], flags:[], journalWrites:[], sockets:[],nativeRolls:0 };
@@ -70,26 +71,45 @@ globalThis.game={
   scenes:collection([visibleScene,scene('next','Next Scene'),scene('secret','SECRET_SCENE_NAME',{allowed:false}),scene('off-nav','OFF_NAV_SCENE_NAME',{navigation:false})]),
   messages:collection(messages),
   settings:{
+    settings:settingConfigs,
     register(namespace,key,config){
-      registrations.set(key,config);let value=config.default;
-      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent'].includes(key)){try{value=JSON.parse(localStorage.getItem(`fixture.setting.${key}`))??value;}catch{}}
+      registrations.set(key,config);settingConfigs.set(`${namespace}.${key}`,config);let value=config.default;
+      if(key==='layout'&&['auto','desktop','tablet'].includes(params.get('layout')))value=params.get('layout');
+      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent','layout'].includes(key)){try{value=JSON.parse(localStorage.getItem(`fixture.setting.${key}`))??value;}catch{}}
       settings.set(key,value);
     },
     get(namespace,key){return namespace==='core'?'gmroll':settings.get(key);},
     async set(namespace,key,value){
       // Exercise callbacks while a settings getter can still return the old value.
-      const beforeCache=params.has('settings-before-cache')&&['campaignTitle','campaignTagline','autoTactical','palette','customBackground','customAccent'].includes(key);
+      const beforeCache=params.has('settings-before-cache')&&['campaignTitle','campaignTagline','autoTactical','palette','customBackground','customAccent','layout'].includes(key);
       const changed=settings.get(key)!==value;
       if(beforeCache&&changed)await registrations.get(key)?.onChange?.(value);
       settings.set(key,value);
-      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent'].includes(key))localStorage.setItem(`fixture.setting.${key}`,JSON.stringify(value));
+      if(params.has('persist-settings')&&['mode','palette','customBackground','customAccent','layout'].includes(key))localStorage.setItem(`fixture.setting.${key}`,JSON.stringify(value));
       if(!beforeCache&&changed)await registrations.get(key)?.onChange?.(value);
+      if(namespace==='touch-vtt'&&changed)await Hooks.call('updateSetting',{key:`${namespace}.${key}`});
       return value;
     }
   },
   keybindings:{register(namespace,key,config){globalThis.toggleVesper=config.onDown;}},
   modules:new Map([['vesper-ui',{}]])
 };
+game.paused=false;
+game.togglePause=async(paused,options)=>{if(!game.user.isGM)throw new Error('GM only');game.paused=paused;calls.pauses||=[];calls.pauses.push({paused,options});await Hooks.call('pauseGame',paused);};
+if(params.has('touch')){
+ game.modules.set('touch-vtt',{active:true,version:'2.3.13',compatibility:{verified:'13.351'}});
+ for(const [key,value,choices] of [['gestureMode','combined',{combined:'Combined',split:'Split',off:'Off'}],['easyTarget','single',{single:'Single',multiple:'Multiple',off:'Off'}],['directionalArrows','on',{on:'On',off:'Off'}],['measurementHud','right',{right:'Right',left:'Left',off:'Off'}],['core',true,undefined]]){
+  game.settings.register('touch-vtt',key,{scope:'client',default:value,choices});game.settings.register('touch-vtt',`${key}_override`,{scope:'world',default:'override_off'});
+ }
+ const left=document.createElement('div');left.id='ui-left';document.body.append(left);
+ function nativeTouchBar(){const bar=document.createElement('div');bar.id='touch-vtt-controls';
+  if(game.user.isGM){const pause=document.createElement('button');pause.textContent='Touch pause';pause.onclick=()=>game.togglePause(!game.paused,{broadcast:true});bar.append(pause);}
+  left.append(bar);return bar;
+ }
+ globalThis.replaceTouchBar=()=>{document.getElementById('touch-vtt-controls')?.remove();return nativeTouchBar();};nativeTouchBar();
+ const hud=document.createElement('div');hud.id='touch-measurement-hud';hud.className='app';hud.hidden=true;hud.style.cssText='position:fixed;left:100px;top:250px;z-index:101';hud.innerHTML='<button class="control-icon waypoint">Tappa</button><button class="control-icon move">Muovi</button>';
+ hud.querySelectorAll('button').forEach(button=>button.onclick=()=>{calls.touchActions||=[];calls.touchActions.push(button.classList.contains('waypoint')?'waypoint':'move');});document.body.append(hud);
+}
 globalThis.canvas={scene:visibleScene,ready:true,level:null};
 if(params.has('levels')){
  const levels=[{id:'crypt',name:'Cripta',sort:0},{id:'ground',name:'Piano terra',sort:1000},{id:'tower',name:'Torre',sort:2000}];

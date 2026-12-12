@@ -2,7 +2,7 @@
 
 Modulo di interfaccia per **Foundry VTT 14**, sviluppato prendendo come riferimento la cura tipografica e compositiva degli esempi di Alchemy: titoli serif, testi puliti, divisori oro tenue, pannelli trasparenti e spazio per l’immagine della scena.
 
-Versione di riferimento: **14.371**. Il modulo non richiede librerie o altri moduli e include i font. Il manifesto dichiara `minimum: "14"`, `verified: "14"` e `maximum: "14"`.
+Versione di riferimento: **14.371**. Il modulo include i font e non richiede altri moduli per il layout. I gesti del canvas su tablet usano TouchVTT, opzionale. Il manifesto dichiara `minimum: "14"`, `verified: "14"` e `maximum: "14"`.
 
 ## Installazione e aggiornamenti da GitHub
 
@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.7.4.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.8.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,26 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Novità nella 0.8.0: profilo Tablet e integrazione TouchVTT
+
+In **Ingranaggio → Aspetto → Layout del dispositivo** scegli **Automatico**, **Desktop** o **Tablet**. La scelta è personale per quel client; non cambia lo schermo degli altri utenti. Automatico riconosce un dispositivo con puntatore principale al tocco e lato corto fino a 1280 pixel CSS, in entrambi gli orientamenti. Un computer con mouse conserva il layout desktop; sui dispositivi ibridi puoi scegliere Tablet manualmente. La stessa preferenza è nelle impostazioni native del modulo.
+
+Il profilo Tablet, disponibile a GM e giocatori, lascia libera la mappa: intestazione compatta, switch **Storia / Tattica** sempre presente e barra inferiore con **Scheda, Chat, Journal, Dadi, Fight e Altro**. Il combattimento compare quando esiste un incontro accessibile; round e personaggio di turno restano in un indicatore compatto. I pannelli si aprono uno alla volta, sul lato in orizzontale o dal basso in verticale, e si chiudono con la croce, premendo di nuovo il comando oppure toccando la mappa.
+
+- **Chat** conserva le carte native complete in Tattica, con attacchi, danni, incantesimi e tiri salvezza. Journal e appunti nel mondo restano accessibili anche in Storia.
+- **Altro** raccoglie personaggi e scene, biblioteca tattica con cartelle, strumenti, audio, preferenze touch e pausa del GM. **Scheda** apre il personaggio assegnato al tuo utente, come il ritratto nel layout desktop.
+- Il pulsante **Mappa e livelli** accanto al titolo raccoglie il selettore dei livelli nativi, **Attiva scena** e **Richiama tutti**, con i permessi GM originali. Aprire una mappa resta un’anteprima locale.
+- I comandi principali hanno bersagli di almeno 44 px. Le finestre native con intestazione vengono contenute nello schermo e adattate quando cambia lo spazio visibile, anche con la tastiera virtuale. Al ritorno a Desktop o con Alt+V vengono ripristinate le posizioni iniziali.
+- Nell’editor delle iniziative il GM trova **Salva** e **Annulla** al tocco, oltre a Invio ed Escape. Nelle liste si **scorre sui nomi** e si **trascina dal ritratto**: il payload del documento rimane quello nativo di Foundry.
+
+### TouchVTT
+
+Vesper integra i controlli e l’aspetto di [TouchVTT](https://github.com/Aioros/touch-vtt), che deve restare attivo per i gesti: zoom/spostamento con più dita, trascinamento dei token, pressione prolungata, bersagli, rotazione e misura con tappe. Non viene installata né duplicata una seconda gestione dei gesti.
+
+In **Aspetto → Comandi al tocco** puoi modificare le preferenze client registrate da TouchVTT per zoom/spostamento, bersagli, frecce di rotazione e posizione della misura. Le impostazioni forzate dal GM sono visibili ma bloccate; Vesper non modifica le regole del mondo. I pulsanti originali di TouchVTT vengono conservati con i loro gestori e ricollocati nel pannello strumenti. Gli strumenti area disponibili, incluso l’eventuale strumento gomma di TouchVTT, usano i controlli nativi con i permessi dell’utente. Alt+V ripristina le barre nelle posizioni originali.
+
+L’integrazione è stata preparata sulle impostazioni e sui controlli di **TouchVTT 2.3.13**, che dichiara compatibilità **13.351**. Vesper mantiene verified 14; non estende la dichiarazione di compatibilità del modulo esterno. Senza TouchVTT rimangono il layout compatto e i controlli nativi, ma Vesper non fornisce autonomamente i gesti del canvas. Il collaudo con API simulate e input touch Chromium copre impaginazione, azioni, scorrimento e ripristino; pinch, pressione prolungata e trascinamento con TouchVTT richiedono ancora una prova su un tablet e sul mondo reale.
 
 ## Novità nella 0.7.4: modifica manuale delle iniziative
 

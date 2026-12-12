@@ -16,6 +16,8 @@ import {createSceneActions,sceneCommand} from './scene-actions.mjs';
 import {documentDragData,bindDocumentDrag,tokenPortrait} from './document-drag.mjs';
 import {createSessionActions,sessionAvailability,sessionCommand} from './session-actions.mjs';
 import {setManualInitiative} from './manual-initiative.mjs';
+import {createTabletLayout} from './tablet.mjs';
+import {createTouchPreferences,touchState,setTouchPreference,templateTouchTools,activateTemplateTouchTool} from './touch-integration.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -32,6 +34,8 @@ let nativeChat;
 let playTools;
 let sceneActions;
 let sessionActions;
+let tablet;
+let touchPreferences;
 let appearanceValues;
 const windowApps=new WeakMap();
 const get = key => game.settings.get(ID, key);
@@ -83,6 +87,7 @@ function appearance(changes) {
 function mode(value) {
   if (!hud) return;
   setMode(hud, value);
+  tablet?.close(false);
   document.body.classList.toggle('vesper-story', value === 'story');
   hud.classList.remove('show-story-library');
   const panelsButton = hud.querySelector('.v-dock [data-action=native]');
@@ -360,12 +365,15 @@ function decorateWindow(app, html) {
     node.classList.add('vesper-window');
     themeDocumentWindow(app,node,game.system.id,get('sheetTheme'));
     labelInitiativeResolver(app,node);
+    tablet?.fitWindow(app,node);
   }
 }
 
 function unmount() {
   notes?.flush();
   ++messageRevision;
+  tablet?.dispose();tablet=undefined;
+  touchPreferences?.dispose();touchPreferences=undefined;
   nativeChat?.dispose();nativeChat=undefined;
   playTools?.dispose();playTools=undefined;
   sceneActions?.dispose();sceneActions=undefined;
@@ -431,6 +439,7 @@ async function mount() {
         }
       },
       escape: () => {
+        tablet?.close(false);
         workspace?.closeStory();
       }
     });
@@ -447,6 +456,7 @@ async function mount() {
       snapshot:()=>nativeToolSnapshot(ui.controls,title=>game.i18n.localize?.(title)||title),
       ready:()=>canvas?.ready!==false,
       activate:async(control,tool,event)=>{if(canvas?.ready===false)throw new Error('Attendi che la mappa sia pronta.');await activateNativeTool(ui.controls,control,tool,event);},
+      activated:()=>{if(tablet?.active)tablet.close(false);},
       notify:message=>presentation?.notify(message)
     });
     sceneActions=createSceneActions(hud,{
@@ -456,6 +466,18 @@ async function mount() {
     sessionActions=createSessionActions(hud,{
       available:()=>sessionAvailability(game,foundry),command:action=>sessionCommand(game,foundry,action),
       beforeLeave:()=>notes.flush(),notify:message=>presentation?.notify(message)
+    });
+    touchPreferences=createTouchPreferences(hud,{snapshot:()=>touchState(game),save:(key,value)=>setTouchPreference(game,key,value),notify:message=>presentation?.notify(message)});
+    tablet=createTabletLayout(hud,{
+      profile:get('layout'),saveProfile:value=>game.settings.set(ID,'layout',value),
+      library:async tab=>{if(!hud.classList.contains('is-tactical')){await game.settings.set(ID,'mode','tactical');mode('tactical');}await workspace.select(tab);},
+      lore:()=>hud.classList.contains('is-tactical')?workspace.select('journal'):workspace.openStory(),closeStory:()=>workspace.closeStory(),
+      combat:combatSnapshot,isGM:()=>game.user.isGM,paused:()=>game.paused,
+      pause:()=>{if(!game.user.isGM)throw new Error('Solo il GM può mettere il gioco in pausa.');return game.togglePause(!game.paused,{broadcast:true});},
+      templateTools:()=>canvas?.ready===false?[]:templateTouchTools(ui.controls,title=>game.i18n.localize?.(title)||title),
+      activateTemplate:(tool,event)=>{if(canvas?.ready===false)throw new Error('Attendi che la mappa sia pronta.');return activateTemplateTouchTool(ui.controls,tool,event);},
+      fitWindows:()=>{for(const node of document.querySelectorAll('.application,.app'))tablet?.fitWindow(windowApps.get(node)||{},node);},
+      notify:message=>presentation?.notify(message)
     });
     for (const node of document.querySelectorAll('.application,.app')) decorateWindow(windowApps.get(node)||{}, node);
     party(); scenes(); await messages(); refreshThreat();await syncCombatMode(false,undefined,true);
@@ -468,6 +490,7 @@ async function mount() {
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
   register('enabled', { name:'VESPER.Enabled', hint:'VESPER.EnabledHint', scope:'client', config:true, type:Boolean, default:true, onChange: value => value ? mount() : unmount() });
+  register('layout',{name:'Layout del dispositivo',hint:'Automatico riconosce i tablet al tocco in entrambi gli orientamenti. Puoi scegliere manualmente Desktop o Tablet.',scope:'client',config:true,type:String,choices:{auto:'Automatico',desktop:'Desktop',tablet:'Tablet'},default:'auto',onChange:value=>tablet?.setProfile(value)});
   register('palette', { name:'VESPER.Palette', hint:'VESPER.PaletteHint', scope:'client', config:true, type:String, choices:{gold:'VESPER.Gold',occult:'VESPER.Occult',neon:'VESPER.Neon',custom:'Personalizzato'}, default:'gold', onChange:palette=>appearance({palette}) });
   register('customBackground',{name:'Colore di sfondo personalizzato',hint:'Colore esadecimale, ad esempio #142120. Usato dalla tavolozza Personalizzato.',scope:'client',config:true,type:String,default:DEFAULT_BACKGROUND,onChange:background=>appearance({background})});
   register('customAccent',{name:'Colore di accento personalizzato',hint:'Colore esadecimale, ad esempio #d0b782. Usato dalla tavolozza Personalizzato.',scope:'client',config:true,type:String,default:DEFAULT_ACCENT,onChange:accent=>appearance({accent})});
@@ -513,6 +536,8 @@ Hooks.on('renderChatLog',()=>nativeChat?.refresh());
 for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','updateUser'])Hooks.on(hook,()=>playTools?.refresh());
 for (const hook of ['canvasReady','updateUser','createActor','updateActor','deleteActor','createJournalEntry','updateJournalEntry','deleteJournalEntry','createItem','updateItem','deleteItem','createFolder','updateFolder','deleteFolder','updateCompendium','createCompendium','deleteCompendium','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant']) Hooks.on(hook, () => workspace?.refresh());
 Hooks.on('updateSetting', setting => { if (setting.key === 'core.compendiumConfiguration') return workspace?.refresh(); });
+Hooks.on('updateSetting',setting=>{if(setting.key?.startsWith('touch-vtt.')){touchPreferences?.refresh();tablet?.refresh();}});
+for(const hook of ['renderSceneControls','canvasReady','canvasTearDown','pauseGame','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant','updateUser'])Hooks.on(hook,()=>tablet?.refresh());
 for (const hook of ['canvasReady','updateUser','userConnected','updateActor','createCombat','updateCombat','deleteCombat','createCombatant','updateCombatant','deleteCombatant']) Hooks.on(hook, () => {difficulty?.schedule();refreshThreat();});
 Hooks.on('updateToken', (_token,changes) => {if (['disposition','actorId','hidden','delta'].some(key=>Object.hasOwn(changes,key))) difficulty?.schedule();});
 for(const hook of ['createJournalEntry','updateJournalEntry','deleteJournalEntry','createJournalEntryPage','updateJournalEntryPage','deleteJournalEntryPage'])Hooks.on(hook,()=>notes?.refresh());
