@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.9.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.10.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,20 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Movimento D&D in metri e piedi · 0.10.0
+
+In **Impostazioni di gioco → Vesper → Movimento D&D · metri e piedi** puoi attivare o disattivare la correzione per questo dispositivo. È attiva di default anche quando nascondi il tema con Alt+V. Ricarica il mondo dopo l'aggiornamento.
+
+Il righello usa la velocità effettiva del singolo attore per il tipo di movimento scelto e la converte nell'unità della scena con il convertitore di D&D 5e. Il colore segue il costo del percorso, compreso il terreno difficile. Argon per D&D 5e, se presente, usa lo stesso criterio di conversione per le caselle disponibili. Nessuna dipendenza aggiuntiva.
+
+| Velocità | Griglia | Movimento normale | Con uno scatto |
+|---|---|---|---|
+| 9 m | 5 ft | 6 caselle | 12 caselle |
+| 30 ft | 1,5 m | 6 caselle | 12 caselle |
+| 24 m in volo | 5 ft | 16 caselle | 32 caselle |
+
+Gli esempi si riferiscono a terreno normale su un percorso rettilineo. Il righello mantiene le etichette della scena. Vesper lascia intatti schede, griglia, misure degli incantesimi e cronologia del movimento. Se un'unità è assente o sconosciuta, oppure se il sistema non espone il convertitore, resta il comportamento originale. Un valore già salvato con l'unità sbagliata va corretto sulla scheda.
 
 ## Tablet e comandi touch · dalla 0.9.0 senza dipendenze
 

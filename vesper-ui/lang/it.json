@@ -1,4 +1,6 @@
 {
+  "VESPER.MovementUnits": "Movimento D&D · metri e piedi",
+  "VESPER.MovementUnitsHint": "Adatta i colori del righello dei token e le caselle di Argon alle unità della scena. Funziona anche con il tema spento. Le schede restano invariate.",
   "VESPER.DifficultyEnabled": "Avviso difficoltà incontri D&D 2024",
   "VESPER.DifficultyEnabledHint": "Mostra ai giocatori uno dei cinque livelli di difficoltà. Il GM calcola gli XP dei partecipanti all’incontro; i dati riservati restano al GM. Le percentuali delle soglie si configurano qui sotto.",
   "VESPER.Enabled": "Attiva Vesper",

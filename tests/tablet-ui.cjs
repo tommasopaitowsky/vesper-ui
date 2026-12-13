@@ -67,7 +67,9 @@ const base=process.env.VESPER_TEST_URL||'http://127.0.0.1:3000';
   await page.keyboard.press('Escape');await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>window.fixtureReady);assert.equal(await layout.inputValue(),'tablet');await page.locator('#native-window').evaluate(node=>node.remove());
   // Existing drag rows are adapted; only the portrait is draggable, with native UUID data.
   await button('more').tap();await page.locator('.v-tablet-menu [data-tablet-action=library]').tap();await page.getByRole('tab',{name:'Personaggi',exact:true}).tap();await page.locator('#v-work-query').fill('Visible Hero');
-  const entry=page.locator('.v-work-entry').filter({hasText:'Visible Hero'});const portrait=entry.locator('.v-work-picture');await portrait.waitFor();
+  const entry=page.locator('.v-work-entry').filter({hasText:'Visible Hero'});const portrait=entry.locator('.v-work-picture');
+  // The tablet MutationObserver moves dragging to the portrait on the next animation frame.
+  await entry.locator('.v-work-picture[draggable="true"]').waitFor();
   assert.equal(await entry.evaluate(node=>node.draggable),false);assert.equal(await portrait.evaluate(node=>node.draggable),true);assert.equal(await entry.locator('img').evaluate(node=>node.draggable),false);
   assert.equal(await entry.evaluate(node=>getComputedStyle(node).touchAction),'pan-y');assert.equal(await portrait.evaluate(node=>getComputedStyle(node).touchAction),'none');
   const payload=await portrait.evaluate(node=>{const transfer=new DataTransfer();node.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:transfer}));const data=JSON.parse(transfer.getData('text/plain'));node.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:transfer}));return data;});assert.deepEqual(payload,{type:'Actor',uuid:'Actor.hero'});

@@ -19,6 +19,7 @@ import {setManualInitiative} from './manual-initiative.mjs';
 import {createTabletLayout} from './tablet.mjs';
 import {createTouchPreferences,touchState,setTouchPreference,templateTouchTools,activateTemplateTouchTool,registerTouchSettings} from './touch-integration.mjs';
 import {createNativeTouch} from './touch-native.mjs';
+import {registerMovementUnits} from './movement-units.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -494,6 +495,7 @@ async function mount() {
 
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
+  registerMovementUnits({game,hooks:Hooks,config:CONFIG,grid:()=>globalThis.canvas?.grid,register});
   registerTouchSettings(game,()=>{touchPreferences?.refresh();nativeTouch?.refresh();});
   register('enabled', { name:'VESPER.Enabled', hint:'VESPER.EnabledHint', scope:'client', config:true, type:Boolean, default:true, onChange: value => value ? mount() : unmount() });
   register('layout',{name:'Layout del dispositivo',hint:'Automatico riconosce i tablet al tocco in entrambi gli orientamenti. Puoi scegliere manualmente Desktop o Tablet.',scope:'client',config:true,type:String,choices:{auto:'Automatico',desktop:'Desktop',tablet:'Tablet'},default:'auto',onChange:value=>tablet?.setProfile(value)});

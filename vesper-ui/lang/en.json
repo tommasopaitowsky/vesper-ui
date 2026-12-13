@@ -1,4 +1,6 @@
 {
+  "VESPER.MovementUnits": "D&D movement · metres and feet",
+  "VESPER.MovementUnitsHint": "Match token ruler colours and Argon movement spaces to scene units. Works even with the theme off. Character sheets remain unchanged.",
   "VESPER.DifficultyEnabled": "D&D 2024 encounter difficulty alerts",
   "VESPER.DifficultyEnabledHint": "Show players one of five difficulty levels. The GM evaluates combat participants; private XP data stays with the GM. Configure threshold percentages below.",
   "VESPER.Enabled": "Enable Vesper",
