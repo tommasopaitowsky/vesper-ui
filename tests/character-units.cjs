@@ -8,8 +8,16 @@ const assert = require('node:assert/strict');
     return {unit:to,value:from==='m'?n/.3:n*.3};
   };
   let target='m', enabled=true, setting;
-  class Character {prepareEmbeddedData(){return 1;}}
-  class Actor {applyActiveEffects(phase){return phase;}}
+  class Character {
+    prepareEmbeddedData(){return 1;}
+    prepareDerivedData(){return 2;}
+  }
+  class Actor {}
+  // Same shape as the DAE/libWrapper accessor in the actual game.
+  const effects = phase => phase;
+  Object.defineProperty(Actor.prototype,'applyActiveEffects',{
+    get:()=>effects, set:()=>assert.fail('Vesper must not replace the DAE chain'), configurable:false
+  });
   const config={Actor:{documentClass:Actor,dataModels:{character:Character}}};
   const game={system:{id:'dnd5e'},settings:{get:()=>enabled},dnd5e:{utils:{convertLength,defaultUnits:()=>target}}};
   const deps={game,config,register:(key,value)=>{assert.equal(key,'characterUnits');setting=value;}};
@@ -18,9 +26,10 @@ const assert = require('node:assert/strict');
   registerCharacterUnits(deps);
   assert.equal(setting.default,true);
   assert.equal(setting.scope,'world');
-  const installed=Actor.prototype.applyActiveEffects;
+  const installed=Character.prototype.prepareDerivedData;
   registerCharacterUnits(deps);
-  assert.equal(Actor.prototype.applyActiveEffects,installed);
+  assert.equal(Character.prototype.prepareDerivedData,installed);
+  assert.equal(Actor.prototype.applyActiveEffects,effects);
   const phb='Compendium.dnd-players-handbook.origins.Item.phbspAasimar0000';
   function build({type='character',source=phb,walk=30,darkvision=60,units=null,manual=null}={}){
     const actor=new Actor(), system=new Character();
@@ -37,9 +46,10 @@ const assert = require('node:assert/strict');
   function finish(actor){
     const {movement:m,senses:s}=actor.system.attributes;
     m.speed=m.max=m.speeds.walk=Number(m.speeds.walk);
+    assert.equal(actor.system.prepareDerivedData(),2);
     assert.equal(actor.applyActiveEffects('final'),'final');
     const before=JSON.stringify(actor.system.attributes);
-    actor.applyActiveEffects('final');
+    actor.system.prepareDerivedData();
     assert.equal(JSON.stringify(actor.system.attributes),before);
     return [m.speeds.walk,m.speed,m.max,m.units,s.ranges.darkvision,s.units];
   }
@@ -81,6 +91,7 @@ const assert = require('node:assert/strict');
     m.speeds.walk='9 + @scale.monk.unarmored-movement';
     m.bonus='@scale.monk.unarmored-movement.value + @scale.monk.die';
     a.applyActiveEffects('initial');
+    a.system.prepareDerivedData();
     assert.equal(m.speeds.walk,'9 + '+bonus);
     assert.equal(m.bonus,bonus+' + @scale.monk.die');
     assert.equal(a.system.scale.monk['unarmored-movement'].value,n);

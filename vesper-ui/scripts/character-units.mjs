@@ -116,26 +116,30 @@ export function normalizeCharacter(actor, target, convert) {
   }
 }
 
-export function installCharacterUnits(Character, Actor, env) {
-  const data = Character?.prototype, doc = Actor?.prototype;
-  if (!data || !doc || installed.has(data)) return;
+// Hook only CharacterData. DAE and libWrapper can own Actor.applyActiveEffects
+// through a non-configurable accessor, and that method runs for every actor.
+export function installCharacterUnits(Character, env) {
+  const data = Character?.prototype;
+  if (!data || installed.has(data)) return;
   const embedded = Object.getOwnPropertyDescriptor(data, 'prepareEmbeddedData');
-  const effects = Object.getOwnPropertyDescriptor(doc, 'applyActiveEffects');
-  if (!embedded?.writable || !effects?.writable ||
-      typeof embedded.value !== 'function' || typeof effects.value !== 'function') return;
+  const derived = Object.getOwnPropertyDescriptor(data, 'prepareDerivedData');
+  if (!embedded?.writable || !derived?.writable ||
+      typeof embedded.value !== 'function' || typeof derived.value !== 'function') {
+    console.warn('Vesper | D&D player character preparation methods unavailable');
+    return;
+  }
   const targetFor = actor => actor?.type === 'character' && !actor.pack && env.target();
   data.prepareEmbeddedData = function(...args) {
     const result = embedded.value.apply(this, args);
     if (targetFor(this.parent)) prepareInherited(this, env.convert);
     return result;
   };
-  doc.applyActiveEffects = function(phase, ...args) {
-    const result = effects.value.call(this, phase, ...args);
-    if (phase === 'initial' && targetFor(this)) prepareDistanceScales(this.system, env.convert);
-    if (phase === 'final') {
-      const target = targetFor(this);
-      if (target) normalizeCharacter(this, target, env.convert);
-    }
+  data.prepareDerivedData = function(...args) {
+    // At this point D&D has applied the initial effects and populated @scale.
+    const target = targetFor(this.parent);
+    if (target) prepareDistanceScales(this, env.convert);
+    const result = derived.value.apply(this, args);
+    if (target) normalizeCharacter(this.parent, target, env.convert);
     return result;
   };
   installed.add(data);
@@ -147,7 +151,7 @@ export function registerCharacterUnits({game, config, register}) {
     name: 'VESPER.CharacterUnits', hint: 'VESPER.CharacterUnitsHint',
     scope: 'world', config: true, type: Boolean, default: true, requiresReload: true
   });
-  installCharacterUnits(config.Actor?.dataModels?.character, config.Actor?.documentClass, {
+  installCharacterUnits(config.Actor?.dataModels?.character, {
     target() {
       const utils = game.dnd5e?.utils;
       if (typeof utils?.convertLength !== 'function' || typeof utils.defaultUnits !== 'function'

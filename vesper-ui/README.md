@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.12.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.12.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -24,7 +24,7 @@ Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’install
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
 
-## Unità di movimento e sensi dei PG · 0.12.0
+## Unità di movimento e sensi dei PG · 0.12.1
 
 L'opzione di mondo **Vesper → PG D&D · unità di movimento e sensi**, attiva di default, segue **D&D 5e → Usa Unità Metriche di Lunghezza**. Attivala nelle regole di D&D per i metri o disattivala per i piedi. Ricarica il mondo dopo l'aggiornamento o un cambio di impostazione.
 
