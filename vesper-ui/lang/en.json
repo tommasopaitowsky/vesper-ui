@@ -1,4 +1,6 @@
 {
+  "VESPER.CharacterUnits": "D&D characters · movement and sense units",
+  "VESPER.CharacterUnitsHint": "Use world length units for player characters, including inherited distances from supported official species. Saved data, NPCs and monsters stay unchanged.",
   "VESPER.SenseUnits": "D&D senses · metres and feet",
   "VESPER.SenseUnitsHint": "Use scene units for senses derived from actors for all players. Requires D&D 5e sense-to-token vision sync. Manual ranges remain in scene units.",
   "VESPER.MovementUnits": "D&D movement · metres and feet",

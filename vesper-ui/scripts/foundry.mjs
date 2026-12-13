@@ -19,6 +19,7 @@ import {setManualInitiative} from './manual-initiative.mjs';
 import {createTabletLayout} from './tablet.mjs';
 import {createTouchPreferences,touchState,setTouchPreference,templateTouchTools,activateTemplateTouchTool,registerTouchSettings} from './touch-integration.mjs';
 import {createNativeTouch} from './touch-native.mjs';
+import {registerCharacterUnits} from './character-units.mjs';
 import {registerSenseUnits} from './sense-units.mjs';
 import {registerMovementUnits} from './movement-units.mjs';
 
@@ -496,6 +497,7 @@ async function mount() {
 
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
+  registerCharacterUnits({game,config:CONFIG,register});
   registerSenseUnits({game,hooks:Hooks,config:CONFIG,register});
   registerMovementUnits({game,hooks:Hooks,config:CONFIG,grid:()=>globalThis.canvas?.grid,register});
   registerTouchSettings(game,()=>{touchPreferences?.refresh();nativeTouch?.refresh();});

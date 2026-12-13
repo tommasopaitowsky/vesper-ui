@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.11.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.12.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,24 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Unità di movimento e sensi dei PG · 0.12.0
+
+L'opzione di mondo **Vesper → PG D&D · unità di movimento e sensi**, attiva di default, segue **D&D 5e → Usa Unità Metriche di Lunghezza**. Attivala nelle regole di D&D per i metri o disattivala per i piedi. Ricarica il mondo dopo l'aggiornamento o un cambio di impostazione.
+
+Vesper uniforma i valori effettivi dei soli personaggi di tipo `character` ogni volta che il sistema prepara la scheda. I moduli che leggono le velocità e i sensi calcolati vedono gli stessi numeri. La configurazione di modifica, le esportazioni e i moduli che leggono i dati di origine possono mostrare i valori salvati. Il calcolo non scrive nei documenti. Le schede di PNG e mostri, i compendi e i raggi manuali dei token rimangono invariati.
+
+### Mappe con unità diverse
+
+Un PG con scurovisione da 60 ft ha 18 m sulla scheda in un mondo metrico. Con la sincronizzazione dei sensi e le correzioni di scena abilitate, vede fino a 12 caselle sia su una mappa da 5 ft sia su una da 1,5 m. Il cambio di mappa non altera la scheda.
+
+### Bonus di movimento
+
+D&D 5e determina se un effetto è attivo e il valore del beneficio al livello corrente. Per i riferimenti `@scale` che dichiarano una distanza Vesper converte il bonus nell'unità della velocità di base prima della somma. Dopo i calcoli del sistema uniforma il risultato all'unità del mondo. Con una base di 9 m oppure 30 ft e Movimento Senza Armatura attivo, un monaco di 2° livello ottiene 12 m o 40 ft, uno di 6° ottiene 13,5 m o 45 ft. Disattivando il beneficio si torna alla base, in assenza di altri modificatori.
+
+### Valori senza unità
+
+Per le distanze ereditate senza unità Vesper controlla sia la provenienza ufficiale sia il valore di camminata o scurovisione. Sono riconosciute le dieci specie base del Manuale del Giocatore 2024, le corrispondenti voci del compendio SRD 5.2 e l'elfo dei boschi verificato. I valori digitati direttamente sulla scheda, le specie personalizzate e i bonus numerici privi di indicazioni conservano l'interpretazione di D&D 5e. Per mantenere il significato di un numero inserito manualmente quando si cambia il sistema di misura del mondo, indicare l'unità nel campo di origine.
 
 ## Visione e sensi D&D in metri e piedi · 0.11.0
 

@@ -1,4 +1,6 @@
 {
+  "VESPER.CharacterUnits": "PG D&D · unità di movimento e sensi",
+  "VESPER.CharacterUnitsHint": "Usa le unità di lunghezza del mondo per i valori effettivi dei PG. Riconosce le distanze ereditate dalle specie ufficiali supportate. Non modifica dati salvati, PNG o mostri.",
   "VESPER.SenseUnits": "Sensi D&D · metri e piedi",
   "VESPER.SenseUnitsHint": "Converte i sensi della scheda nelle unità della scena per tutti i giocatori. Richiede “Sincronizza Sensi con Visione del Token” di D&D 5e. I raggi manuali restano nelle unità della scena.",
   "VESPER.MovementUnits": "Movimento D&D · metri e piedi",
