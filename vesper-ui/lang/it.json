@@ -1,4 +1,6 @@
 {
+  "VESPER.SenseUnits": "Sensi D&D · metri e piedi",
+  "VESPER.SenseUnitsHint": "Converte i sensi della scheda nelle unità della scena per tutti i giocatori. Richiede “Sincronizza Sensi con Visione del Token” di D&D 5e. I raggi manuali restano nelle unità della scena.",
   "VESPER.MovementUnits": "Movimento D&D · metri e piedi",
   "VESPER.MovementUnitsHint": "Adatta i colori del righello dei token e le caselle di Argon alle unità della scena. Funziona anche con il tema spento. Le schede restano invariate.",
   "VESPER.DifficultyEnabled": "Avviso difficoltà incontri D&D 2024",

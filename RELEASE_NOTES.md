@@ -1,9 +1,9 @@
-# Vesper 0.10.0 · Movimento in metri e piedi
+# Vesper 0.11.0 · Visione e sensi in metri e piedi
 
-Un PG con velocità di 9 m e un mostro da 30 ft ora hanno entrambi sei caselle di movimento su una griglia da 5 ft o da 1,5 m. Vesper allinea il colore del percorso, delle tappe e delle caselle del righello di D&D 5e. Con Argon per D&D 5e adegua anche il numero di caselle disponibili.
+Una scurovisione da 18 m e una da 60 ft ora coprono entrambe 12 caselle su griglie da 1,5 m o da 5 ft. Vesper usa l’unità dei sensi di ciascuna scheda anche per vista cieca, vista pura e percezione tellurica.
 
-La correzione è attiva per impostazione predefinita. Per disattivarla su un singolo dispositivo, apri **Impostazioni di gioco → Vesper → Movimento D&D · metri e piedi**. Funziona anche con il tema nascosto tramite Alt+V.
+L’opzione di mondo **Vesper → Sensi D&D · metri e piedi** è attiva per impostazione predefinita e richiede **D&D 5e → Sincronizza Sensi con Visione del Token**. Dopo l’aggiornamento ricarica il mondo. Il movimento mantiene la sua opzione separata.
 
-Il righello continua a mostrare le unità della scena. Le schede, le distanze salvate e i costi del terreno restano invariati. Per le unità sconosciute resta valido il comportamento del sistema.
+Vesper lascia intatti i dati salvati. I raggi manuali del token rimangono nelle unità della scena. Se cambi la griglia, controlla anche le luci e i valori delle vecchie schede prive di unità esplicite.
 
-Verifica in memoria con Foundry 14.371 e D&D 5e 6.1.2, usando copie temporanee di un PG e di un PNG. Controllato anche il calcolo del movimento di Argon D&D 5e 6.1.0.
+Testati i calcoli in Foundry VTT 14.371 con D&D 5e 6.1.2 su copie temporanee di PG e PNG.

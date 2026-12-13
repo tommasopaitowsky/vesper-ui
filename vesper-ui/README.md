@@ -14,7 +14,7 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-0.10.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-0.11.0.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.
@@ -23,6 +23,20 @@ Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci 
 Lo ZIP è per l’installazione manuale: non è un URL manifesto per l’installatore di pacchetti di Foundry.
 
 Per aggiornare da una versione precedente, sovrascrivi la cartella `vesper-ui` con quella dello ZIP, riavvia Foundry e ricarica la pagina del browser con Ctrl+F5. Le preferenze esistenti vengono mantenute.
+
+## Visione e sensi D&D in metri e piedi · 0.11.0
+
+Il GM può attivare **Configura impostazioni → Vesper → Sensi D&D · metri e piedi**. Questa opzione di mondo è attiva per impostazione predefinita e richiede **D&D 5e → Sincronizza Sensi con Visione del Token**. Ricarica il mondo dopo l'aggiornamento. Puoi nascondere il tema di Vesper senza disattivare la correzione.
+
+Vesper legge l'unità dei sensi della scheda e usa la griglia della scena di ciascun token. Applica la conversione di D&D 5e ai raggi di scurovisione, vista cieca, vista pura e percezione tellurica derivati dalla scheda. Il sistema continua a scegliere la modalità di visione e il raggio maggiore. Un raggio di 60 ft o 18 m copre 12 caselle da 5 ft o da 1,5 m. Muri, luce e altri limiti di visibilità restano in vigore.
+
+I raggi inseriti direttamente nel token sono espressi nell'unità della scena. Senza un senso corrispondente sulla scheda rimangono invariati. Vesper non abilita la visione di un token che l'ha disattivata. Il modulo lascia al sistema le unità sconosciute e non riscrive schede, prototipi, luci, aure o sagome.
+
+### Impostare una griglia metrica
+
+1. In **Configura impostazioni → D&D 5e**, attiva **Usa Unità Metriche di Lunghezza**, salva e ricarica. Peso e volume hanno opzioni separate. Controlla le vecchie schede con distanze prive di unità esplicite, perché il nuovo valore predefinito può cambiare il significato di quei numeri.
+2. Per ogni scena esistente da convertire, mantieni invariata la dimensione in pixel e imposta la distanza a **1,5** e l'unità a **m** per sostituire una griglia da **5 ft**.
+3. Controlla i valori manuali della scena. Per conservare la stessa estensione, ad esempio, una luce di 20 ft deve diventare di 6 m.
 
 ## Movimento D&D in metri e piedi · 0.10.0
 
