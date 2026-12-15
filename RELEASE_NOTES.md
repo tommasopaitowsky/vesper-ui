@@ -1,11 +1,14 @@
-# Vesper 1.0.0-alpha.1 · Schede personaggio D&D
+# Vesper 1.0.0-alpha.2 · Impaginazione completa delle schede
 
-Prima versione installabile delle nuove schede personaggio: ritratto ampio, titoli serif leggeri, testi e valori sans serif, ispirazione accanto al nome e totale d’iniziativa nell’intestazione. PF attuali e temporanei modificabili direttamente nella vista di gioco.
+Tutte le sezioni dei PG hanno layout Vesper: caratteristiche, abilità, salvezze, risorse, preferiti, inventario, classi e capacità, incantesimi, effetti, biografia, tratti speciali, bastione e fama. Rimossi i pannelli legacy con filigrane, sfondi e barre proprie, che il solo CSS esterno non riusciva a uniformare.
 
-Il GM abilita **Schede personaggio Vesper · alpha** nelle impostazioni di Vesper. Ogni utente sceglie Vesper o Legacy; la preferenza non modifica gli attori o la scelta degli altri. La funzione è disabilitata di default e riguarda i PG di D&D 5e 6.x. Il riferimento è Foundry 14.371 con D&D 6.1.2.
+Gli oggetti e gli incantesimi usano schede con dettagli distribuiti e comandi contestuali; informazioni, attività e risorse rimangono accessibili anche quando la finestra è stretta. Ricerca, gruppi, preparazione, equipaggiamento, slot e azioni conservano i gestori D&D. Anche i componenti del bastione e gli editor dei tratti sono impaginati da Vesper.
 
-La scheda estende quella del sistema: inventario, attività, attacchi, danni, incantesimi, effetti, riposi e avanzamenti mantengono i controlli nativi. La modalità modifica salva automaticamente nel mondo. Il prototipo web salva soltanto dati dimostrativi nel browser.
+L’immagine del personaggio usa sempre il ritratto `actor.img`, senza seguire la scelta token di D&D. La texture del token non viene modificata. Restano PF modificabili al volo, ispirazione vicino al nome, iniziativa nell’intestazione, scelta personale Legacy/Vesper e abilitazione del GM.
 
-Installazione nel mondo di test: https://github.com/tommasopaitowsky/vesper-ui/releases/download/v1.0.0-alpha.1/module.json
+Pubblicazione sul manifest originale:
+https://github.com/tommasopaitowsky/vesper-ui/releases/latest/download/module.json
 
-La prerelease non sostituisce la stabile 0.12.1. Nessuna migrazione degli attori; gli altri sistemi e i PNG mantengono le schede native. Verifiche automatiche su routing delle schede, permessi, PF, template e disposizione; tiri e avanzamenti richiedono il collaudo nel mondo reale.
+Chi ha installato la prima alpha riceve il passaggio al canale originale tramite l’aggiornamento del suo manifest. Nessuna migrazione dei dati del mondo. Ricaricare il client dopo l’aggiornamento.
+
+Verifiche automatiche su ogni sezione a quattro dimensioni di finestra, vista/modifica/sola lettura, selezione del ritratto, PF e gestori di inventario/ricerca/slot con codice e CSS D&D 6.1.2. Tiri, avanzamenti e compatibilità con gli altri moduli richiedono anche il collaudo nel mondo reale.

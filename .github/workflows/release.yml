@@ -29,11 +29,15 @@ jobs:
         shell: bash
         run: |
           VESPER_VERSION="${GITHUB_REF_NAME#v}"
-          VESPER_FLAGS=(--latest)
-          if [[ "$VESPER_VERSION" == *-* ]]; then
-            VESPER_FLAGS=(--prerelease --latest=false)
-          fi
           gh release create "$GITHUB_REF_NAME" \
             "artifacts/vesper-ui-${VESPER_VERSION}.zip" artifacts/module.json \
-            --repo "$GITHUB_REPOSITORY" --verify-tag "${VESPER_FLAGS[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "Vesper ${VESPER_VERSION}" --notes-file RELEASE_NOTES.md
+      - name: Keep the first alpha installation on the original update channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" != "v1.0.0-alpha.1" ]] && gh release view v1.0.0-alpha.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v1.0.0-alpha.1 artifacts/module.json --repo "$GITHUB_REPOSITORY" --clobber
+          fi

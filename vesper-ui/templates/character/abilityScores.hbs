@@ -1,0 +1,7 @@
+<section class="vsp-abilities" aria-label="{{localize 'DND5E.Abilities'}}">
+{{#each abilityRows.bottom}}{{> ".ability"}}{{/each}}{{#each abilityRows.top}}{{> ".ability"}}{{/each}}
+</section>
+{{#*inline ".ability"}}<div class="vsp-ability" data-ability="{{key}}">
+<a class="{{@root.rollableClass}}" data-action="roll" data-type="ability">{{abbr}}</a>
+{{#if @root.editable}}<input type="number" name="system.abilities.{{key}}.value" value="{{source.value}}" min="1" max="30" aria-label="{{label}}"><button type="button" data-action="showConfiguration" data-config="ability" aria-label="{{localize 'DND5E.AbilityConfigure' ability=label}}"><i class="fas fa-cog" inert></i></button>
+{{else}}<strong>{{dnd5e-formatModifier mod}}</strong><small>{{value}}</small>{{/if}}</div>{{/inline}}

@@ -16,5 +16,8 @@
   "VESPER.Neon": "Neon",
   "VESPER.Scale": "Dimensione del testo",
   "VESPER.Vignette": "Intensità delle sfumature laterali",
-  "VESPER.CharacterAutoSave": "Le modifiche sono salvate automaticamente nel mondo."
+  "VESPER.CharacterAutoSave": "Le modifiche sono salvate automaticamente nel mondo.",
+  "VESPER.CharacterResources": "Risorse",
+  "VESPER.CharacterFavoritesEmpty": "Trascina qui le azioni preferite.",
+  "VESPER.CharacterOrigin": "Origini"
 }

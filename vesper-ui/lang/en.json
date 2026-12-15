@@ -16,5 +16,8 @@
   "VESPER.Neon": "Neon",
   "VESPER.Scale": "Text size",
   "VESPER.Vignette": "Edge shading intensity",
-  "VESPER.CharacterAutoSave": "Changes are saved automatically in the world."
+  "VESPER.CharacterAutoSave": "Changes are saved automatically in the world.",
+  "VESPER.CharacterResources": "Resources",
+  "VESPER.CharacterFavoritesEmpty": "Drop your favorite actions here.",
+  "VESPER.CharacterOrigin": "Origins"
 }

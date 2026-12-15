@@ -1,13 +1,19 @@
 const assert = require('node:assert/strict');
 
 (async () => {
-  const {createCharacterSheet, installCharacterSheetRouting, characterSheetSupported, quickHitPoints, registerCharacterSheets} = await import('../vesper-ui/scripts/character-sheets.mjs');
+  const {createCharacterSheet, installCharacterSheetRouting, characterSheetSupported, characterPortrait, quickHitPoints, registerCharacterSheets} = await import('../vesper-ui/scripts/character-sheets.mjs');
   assert(characterSheetSupported({id: 'dnd5e', version: '6.1.2'}));
   for (const id of ['CoC7','cyberpunk-red-core','pf2e']) assert(!characterSheetSupported({id,version:'6.1.2'}));
   assert(!characterSheetSupported({id:'dnd5e',version:'5.2.0'}));
   assert(!characterSheetSupported({id:'dnd5e',version:'7.0.0'}));
 
   const actor = {type:'character', limited:false, system:{attributes:{hp:{value:22,max:30,effectiveMax:25,temp:4},movement:{speeds:{walk:9,fly:12},units:'m'}},details:{race:{name:'Elfa'}}}};
+  actor.img='worlds/test/portrait.webp';actor.prototypeToken={texture:{src:'worlds/test/token.webp'}};
+  actor.flags={dnd5e:{showTokenPortrait:true}};
+  assert.equal(characterPortrait(actor).src,actor.img);
+  assert.equal(characterPortrait(actor).path,'img');
+  assert.equal(characterPortrait(actor).token,false);
+  assert.equal(characterPortrait({...actor,img:'portrait.webm'}).isVideo,true);
   assert.deepEqual(quickHitPoints(actor,'value','0'),{'system.attributes.hp.value':0});
   assert.deepEqual(quickHitPoints(actor,'value','25'),{'system.attributes.hp.value':25});
   assert.deepEqual(quickHitPoints(actor,'temp','50'),{'system.attributes.hp.temp':50});
@@ -19,19 +25,17 @@ const assert = require('node:assert/strict');
     static PARTS=Object.fromEntries(['header','sidebar','details','inventory','features','spells','effects','biography','bastion','renown','specialTraits','abilityScores','warnings','tabs'].map(key=>[key,{template:`native/${key}.hbs`} ]));
     constructor(options){this.actor=options.document;this.options=options;this.isEditable=true;}
     async _preparePartContext(id,context){return {...context,nativePrepared:id};}
-    async _preparePortrait(){return {src:'worlds/test/portrait.webp',path:'img',action:'editImage'};}
+    async _preparePortrait(){throw new Error('Vesper must not use the token-preference resolver');}
   }
   const game={i18n:{localize:key=>key}};
   global.CONFIG={DND5E:{movementUnits:{m:{abbreviation:'m'}}}};
   const Vesper=createCharacterSheet(Native,{game,setStyle:()=>{}});
   const sheet=new Vesper({document:actor});
   assert(sheet instanceof Native);
-  assert.equal(Vesper.PARTS.inventory,Native.PARTS.inventory);
-  assert.equal(Vesper.PARTS.spells,Native.PARTS.spells);
-  assert.equal(Vesper.PARTS.features,Native.PARTS.features);
-  assert.equal(Vesper.PARTS.abilityScores,Native.PARTS.abilityScores);
-  assert.equal(Vesper.PARTS.effects,Native.PARTS.effects);
-  assert.equal(Vesper.PARTS.specialTraits,Native.PARTS.specialTraits);
+  for(const key of Object.keys(Native.PARTS)){
+    assert.equal(Vesper.PARTS[key].template,`modules/vesper-ui/templates/character/${key}.hbs`);
+    assert(require('node:fs').existsSync(Vesper.PARTS[key].template.replace('modules/','')));
+  }
   assert.equal(Object.keys(Vesper.PARTS).length,Object.keys(Native.PARTS).length);
   const context=await sheet._preparePartContext('header',{editable:false},{});
   assert.equal(context.nativePrepared,'header');
@@ -111,5 +115,5 @@ const assert = require('node:assert/strict');
   assert.equal(wrapper.call(new WrappedActor(),()=>OtherSheet),Vesper);
   delete global.libWrapper;delete global.dnd5e;
   delete global.CONFIG;
-  console.log('PASS native character sheets: system detection, preserved native parts, owner/limited context, HP validation, world opt-in, per-user routing, cached and synthetic actors, unchanged core flags.');
+  console.log('PASS native character sheets: system detection, Vesper-owned layouts and forced actor portrait, owner/limited context, HP validation, world opt-in, per-user routing, cached and synthetic actors, unchanged core flags.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

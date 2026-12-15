@@ -1,0 +1,19 @@
+<section class="tab vsp-details {{tab.cssClass}}" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+<div class="vsp-detail-grid"><section class="vsp-panel"><h2>{{localize "DND5E.Skills"}}</h2><ul class="vsp-checks">
+{{#each skills}}{{> ".skill" path=(concat "system.skills." key) type="skill"}}{{/each}}</ul>
+{{#if tools.length}}<h2>{{localize "TYPES.Item.toolPl"}}</h2><ul class="vsp-checks">{{#each tools}}{{> ".skill" path=(concat "system.tools." key) type="tool"}}{{/each}}</ul>{{/if}}
+{{#if editable}}<button type="button" class="vsp-button" data-action="showConfiguration" data-trait="tool">{{localize "TYPES.Item.toolPl"}} <i class="fas fa-cog" inert></i></button>{{/if}}</section>
+<div class="vsp-stack"><section class="vsp-panel"><h2>{{localize "DND5E.ClassSaves"}}</h2><ul class="vsp-saves">
+{{#each saves}}<li data-ability="{{@key}}">{{#if isConcentration}}<span aria-hidden="true">◇</span>{{else}}<proficiency-cycle type="ability" name="system.abilities.{{@key}}.proficient" value="{{#if @root.editable}}{{source.proficient}}{{else}}{{proficient}}{{/if}}" {{disabled (not @root.editable)}}></proficiency-cycle>{{/if}}
+<a class="saving-throw {{@root.rollableClass}}" data-action="roll" data-type="ability">{{label}}</a><strong>{{dnd5e-formatModifier save.value}}</strong>{{#if @root.editable}}<button type="button" data-action="showConfiguration" data-config="ability" aria-label="{{label}}"><i class="fas fa-cog" inert></i></button>{{/if}}</li>{{/each}}</ul></section>
+<section class="vsp-panel"><h2>{{localize "VESPER.CharacterOrigin"}}</h2>
+{{#if creatureType.title}}<p class="vsp-muted">{{localize creatureType.title}} {{creatureType.subtitle}}</p>{{/if}}
+{{#if editable}}<button type="button" class="vsp-button" data-action="showConfiguration" data-config="creatureType">{{localize "DND5E.CreatureTypeConfig"}}</button>{{/if}}
+{{#if species}}<a class="vsp-origin draggable item-tooltip" data-action="showDocument" data-uuid="{{species.uuid}}" data-item-id="{{species.id}}"><img src="{{species.img}}" alt=""><span>{{species.name}}<small>{{labels.size}}</small></span></a>{{else if actor.isOwner}}<button type="button" class="vsp-button" data-action="findItem" data-item-type="race">{{localize "DND5E.Species.Add"}}</button>{{/if}}
+{{#if background}}<a class="vsp-origin draggable item-tooltip" data-action="showDocument" data-uuid="{{background.uuid}}" data-item-id="{{background.id}}"><img src="{{background.img}}" alt=""><span>{{background.name}}</span></a>{{else if actor.isOwner}}<button type="button" class="vsp-button" data-action="findItem" data-item-type="background">{{localize "DND5E.BackgroundAdd"}}</button>{{/if}}
+{{#if editable}}<label class="vsp-field">{{localize "DND5E.Size"}}<select name="system.traits.size">{{selectOptions CONFIG.actorSizes selected=source.traits.size labelAttr="label"}}</select></label>{{/if}}
+</section></div></div>
+<div class="vsp-trait-grid">{{#each vesperTraits}}{{> "modules/vesper-ui/templates/character/traits.hbs"}}{{/each}}</div></section>
+{{#*inline ".skill"}}<li data-key="{{key}}"><proficiency-cycle type="skill" name="{{path}}.value" value="{{#if @root.editable}}{{source.value}}{{else}}{{prof.multiplier}}{{/if}}" aria-label="{{label}}" {{disabled (not @root.editable)}}></proficiency-cycle>
+{{#if @root.editable}}<select name="{{path}}.ability" aria-label="{{label}}">{{selectOptions @root.CONFIG.abilities selected=baseAbility labelAttr="abbreviation"}}</select>{{else}}<small>{{abbreviation}}</small>{{/if}}
+<a class="draggable {{@root.rollableClass}}" data-action="roll" data-type="{{type}}">{{label}}</a><strong>{{dnd5e-formatModifier total}}</strong>{{#if @root.editable}}<button type="button" data-action="showConfiguration" data-config="{{type}}" aria-label="{{label}}"><i class="fas fa-cog" inert></i></button>{{else}}{{#if passive}}<small class="vsp-passive" title="{{localize 'DND5E.Passive'}}">{{passive}}</small>{{/if}}{{/if}}</li>{{/inline}}

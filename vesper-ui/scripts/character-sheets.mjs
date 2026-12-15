@@ -1,6 +1,13 @@
 const ID = 'vesper-ui';
 const ROOT = 'modules/vesper-ui/templates/character';
 const installed = new WeakMap();
+const PARTIALS = ['inventory-list','column','activity','traits','fieldlist','effect-row'].map(name => `${ROOT}/${name}.hbs`);
+
+export function characterPortrait(actor) {
+  const src = actor.img || 'icons/svg/mystery-man.svg';
+  return {src, path: 'img', action: 'editImage', type: 'image', token: false,
+    isVideo: /\.(?:webm|mp4|ogg)(?:$|[?#])/i.test(src)};
+}
 
 export function characterSheetSupported(system) {
   return system?.id === 'dnd5e' && Number(String(system.version).split('.')[0]) === 6;
@@ -28,15 +35,14 @@ export function createCharacterSheet(Native, {game, setStyle, notify = message =
       }
     };
 
-    // Keep every system part, including inventory, effects and special traits.
+    // Own every layout; the native class still prepares data and handles document actions.
     static PARTS = (() => {
-      const {header, tabs, abilityScores, ...parts} = Native.PARTS;
-      return {
-        header: {...header, template: `${ROOT}/header.hbs`},
-        tabs: {...tabs, classes: ['vesper-character-tabs'], template: `${ROOT}/tabs.hbs`},
-        abilityScores,
-        ...parts
-      };
+      const parts = {};
+      for (const key of ['header','tabs','abilityScores',...Object.keys(Native.PARTS).filter(key => !['header','tabs','abilityScores'].includes(key))]) {
+        parts[key] = {...Native.PARTS[key], classes: [], template: `${ROOT}/${key}.hbs`,
+          templates: [...(Native.PARTS[key]?.templates ?? []), ...PARTIALS]};
+      }
+      return parts;
     })();
 
     constructor(options = {}) {
@@ -49,14 +55,25 @@ export function createCharacterSheet(Native, {game, setStyle, notify = message =
 
     async _preparePartContext(partId, context, options) {
       context = await super._preparePartContext(partId, context, options);
-      if (partId !== 'header' || this.actor.limited) return context;
+      if (this.actor.limited) return context;
+      if (partId === 'features') context.vesperShowExperience = game.settings.get('dnd5e', 'levelingMode') !== 'noxp';
+      if (partId === 'details') {
+        context.vesperTraits = [
+          ['senses','DND5E.Senses',context.senses,'senses'],
+          ['dr','DND5E.Resistances',context.traits?.dr],['di','DND5E.Immunities',context.traits?.di],
+          ['ci','DND5E.TRAIT.Condition.Immunity.title',context.traits?.ci],['dv','DND5E.Vulnerabilities',context.traits?.dv],
+          ['dm','DND5E.DamageModification.Label',context.traits?.dm],['armor','DND5E.Armor',context.traits?.armor],
+          ['weapon','TYPES.Item.weaponPl',context.traits?.weapon],['languages','DND5E.Languages',context.traits?.languages]
+        ].map(([key,label,values,config])=>({key,label,values:values??[],config})).filter(trait=>context.editable||trait.values.length);
+      }
+      if (partId !== 'header') return context;
       const hp = this.actor.system.attributes.hp;
       const movement = this.actor.system.attributes.movement;
       const speeds = Object.values(movement.speeds ?? {}).map(Number).filter(Number.isFinite);
       const max = Number(hp.effectiveMax ?? hp.max ?? 0);
       context.vesper = {
         canEdit: this.isEditable,
-        portrait: await this._preparePortrait(context),
+        portrait: characterPortrait(this.actor),
         species: this.actor.system.details.race?.name || '',
         maxHp: max,
         hpPercent: max > 0 ? Math.max(0, Math.min(100, 100 * Number(hp.value) / max)) : 0,
@@ -71,10 +88,8 @@ export function createCharacterSheet(Native, {game, setStyle, notify = message =
       await super._onRender(context, options);
       const root = this.element;
       const body = root.querySelector('.sheet-body');
-      const abilities = root.querySelector('.ability-scores');
+      const abilities = root.querySelector('.vsp-abilities');
       if (body && abilities && abilities.parentElement !== body) body.prepend(abilities);
-      // The header owns HP edits; do not retain duplicate form fields below it.
-      root.querySelector('.sidebar .meter-group:has(.hit-points)')?.remove();
       for (const input of root.querySelectorAll('[data-vesper-hp]')) {
         if (input.dataset.vesperBound) continue;
         input.dataset.vesperBound = 'true';

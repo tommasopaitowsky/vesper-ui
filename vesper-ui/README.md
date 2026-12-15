@@ -12,11 +12,11 @@ In **Configurazione di Foundry → Moduli aggiuntivi → Installa modulo**, inco
 
 Se stai usando uno ZIP precedente senza indirizzo di aggiornamento, sostituisci una volta la cartella `vesper-ui` con lo ZIP della release GitHub: include già il manifest per gli aggiornamenti futuri. Non serve cambiare l’ID del modulo o i dati del mondo.
 
-## Nuova scheda personaggio · 1.0.0-alpha.1
+## Nuova scheda personaggio · 1.0.0-alpha.2
 
-Manifest per il mondo di test: **https://github.com/tommasopaitowsky/vesper-ui/releases/download/v1.0.0-alpha.1/module.json**.
+Manifest originale per installazione e aggiornamento: **https://github.com/tommasopaitowsky/vesper-ui/releases/latest/download/module.json**.
 
-Usa **Installa modulo → URL Manifest** anche se hai già una versione precedente. In Foundry 14 l’installazione tramite URL forza l’aggiornamento alla versione indicata. Il manifest stabile rimane alla 0.12.1. Le alpha hanno un manifest dedicato: per passare a una nuova alpha bisogna usare il suo URL.
+Usa **Aggiorna** dalla gestione moduli per ricevere questa versione. Il manifest originale comprende anche le alpha; non esiste un canale separato di test. Il manifest della prima alpha viene aggiornato per accompagnare le installazioni esistenti al canale originale. Per una nuova installazione usa **Installa modulo → URL Manifest**.
 
 1. Ricarica il mondo dopo l’installazione.
 2. Come GM, apri **Impostazioni → Configura impostazioni → Vesper** e attiva **Schede personaggio Vesper · alpha**.
@@ -25,13 +25,13 @@ Usa **Installa modulo → URL Manifest** anche se hai già una versione preceden
 
 Il sistema viene riconosciuto dal mondo. Questa alpha integra i PG di **D&D 5e 6.x**, verificando il codice di **6.1.2**; PNG, Cthulhu, Cyberpunk e altri sistemi usano le schede native. Il GM può disabilitare la funzione senza migrare i dati degli attori.
 
-I PF attuali e temporanei si modificano senza attivare l’editor. Invio o l’uscita dal campo confermano; Esc annulla. Il totale d’iniziativa include i bonus preparati dal sistema ed è visibile nell’intestazione anche cambiando sezione. Il pulsante Modifica apre la modalità nativa D&D: i campi vengono salvati automaticamente nel mondo, diversamente dal prototipo con Salva/Annulla. Specie, classi, livelli e avanzamenti si gestiscono nelle sezioni native.
+I PF attuali e temporanei si modificano senza attivare l’editor. Invio o l’uscita dal campo confermano; Esc annulla. Il totale d’iniziativa include i bonus preparati dal sistema ed è visibile nell’intestazione anche cambiando sezione. Il pulsante Modifica attiva l’editor Vesper, con salvataggi gestiti da D&D: i campi vengono salvati automaticamente nel mondo, diversamente dal prototipo con Salva/Annulla. Specie, classi, livelli e avanzamenti si gestiscono nelle sezioni native.
 
-Inventario, capacità, incantesimi, riposi, effetti e attività usano i gestori originali D&D. I controlli automatizzati verificano integrazione, permessi, aggiornamenti PF e disposizione con template/CSS D&D 6.1.2; il collaudo di tiri, avanzamenti e moduli aggiuntivi nel mondo resta da completare.
+Ogni sezione ha un layout Vesper, senza contenitori, filigrane, barre e tabelle della scheda legacy. L’immagine principale e il ritratto in modifica usano sempre `actor.img`: la preferenza nativa per l’immagine token e la sua texture restano separate. Inventario, capacità, incantesimi, riposi, effetti e attività usano i gestori originali D&D. I controlli automatizzati verificano integrazione, permessi, aggiornamenti PF e disposizione con template/CSS D&D 6.1.2; il collaudo di tiri, avanzamenti e moduli aggiuntivi nel mondo resta da completare.
 
 ## Installazione manuale
 
-1. Estrai `vesper-ui-1.0.0-alpha.1.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
+1. Estrai `vesper-ui-1.0.0-alpha.2.zip` nella cartella dati di Foundry, sotto `Data/modules/`.
 2. Controlla che esista `Data/modules/vesper-ui/module.json`, senza una seconda cartella `vesper-ui` annidata.
 3. Riavvia il server Foundry per far rilevare il nuovo modulo.
 4. Apri il mondo di test e attiva **Vesper · Cinematic UI** da **Impostazioni → Gestione moduli**.

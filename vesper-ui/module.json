@@ -2,7 +2,7 @@
   "id": "vesper-ui",
   "title": "Vesper · Cinematic UI",
   "description": "Interfaccia cinematica per Foundry VTT 14. Include la nuova scheda personaggio D&D 5e, attivabile dal GM, in versione alpha.",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0-alpha.2",
   "socket": true,
   "compatibility": {
     "minimum": "14",
