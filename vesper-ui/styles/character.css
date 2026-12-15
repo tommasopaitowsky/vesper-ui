@@ -1,0 +1,175 @@
+/* D&D 6.x character sheet. All document actions remain owned by the system. */
+.dnd5e2.sheet.actor.character.vesper-character-sheet {
+  --vsp-bg: var(--vesper-core-background, #142120);
+  --vsp-text: var(--vesper-core-text, #eeeade);
+  --vsp-muted: var(--vesper-core-muted, #a8b2a9);
+  --vsp-gold: var(--vesper-core-accent, #cdbb88);
+  --vsp-line: var(--vesper-core-line, #cdbb8840);
+  --dnd5e-font-roboto: 'Vesper Sans', sans-serif;
+  --dnd5e-font-roboto-condensed: 'Vesper Sans', sans-serif;
+  --dnd5e-font-roboto-slab: 'Vesper Sans', sans-serif;
+  --dnd5e-font-modesto: 'Vesper Serif', Georgia, serif;
+  --dnd5e-color-parchment: var(--vsp-bg);
+  --dnd5e-color-card: var(--vsp-bg);
+  --dnd5e-color-gold: var(--vsp-gold);
+  --color-text-primary: var(--vsp-text);
+  --color-text-secondary: var(--vsp-muted);
+  color: var(--vsp-text);
+  background: var(--vsp-bg);
+  border: 1px solid var(--vsp-line);
+  border-radius: 12px;
+  font-family: 'Vesper Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 24px 90px #0009;
+  container-type: inline-size;
+}
+.dnd5e2.sheet.actor.character.vesper-character-sheet:not(.minimized,.minimizing,.maximizing) {
+  min-width: min(360px, calc(100vw - 16px)); min-height: min(540px, calc(100dvh - 24px));
+  max-width: calc(100vw - 16px); max-height: calc(100dvh - 24px);
+}
+.dnd5e2.sheet.actor.character.vesper-character-sheet > .window-header {background: var(--vsp-bg); border: 0; z-index: 4; min-height: 32px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet > .window-header .mode-slider {display: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet > .window-content {
+  display: flex; flex-direction: column; min-height: 0; margin: 0 !important;
+  padding: 0 !important; gap: 0; background: var(--vsp-bg) !important; overflow: hidden !important;
+}
+.dnd5e2.sheet.actor.character.vesper-character-sheet > .window-content::before {display: none !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet :is(input, select, textarea, button, .bonus, .mod, .score, .value, .label, .roboto-upper, .roboto-condensed-upper, .title) {
+  font-family: 'Vesper Sans', sans-serif !important;
+}
+.dnd5e2.sheet.actor.character.vesper-character-sheet :is(h1,h2,h3,h4) {font-family: 'Vesper Serif', Georgia, serif !important; font-weight: 400; color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet :is(input,select,textarea) {color: var(--vsp-text); border: 1px solid var(--vsp-line); background: #ffffff06; border-radius: 5px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet select option {background: var(--vsp-bg); color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet :is(button,a):focus-visible,.dnd5e2.sheet.actor.character.vesper-character-sheet input:focus-visible {outline: 2px solid var(--vsp-gold); outline-offset: 2px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet button {color: var(--vsp-text); border-color: var(--vsp-line); box-shadow: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet button:disabled {opacity: .45}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header {position: relative; flex: 0 0 auto; display: block; isolation: isolate; overflow: hidden; background: var(--vsp-bg)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hero-art {position: absolute; inset: 0 0 auto; z-index: -2; width: 100%; height: 245px; object-fit: cover; object-position: center 32%; border: 0; filter: saturate(.75)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header::before {content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg,#07151112,transparent 15%,var(--vsp-bg) 62%)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header-controls {position: absolute; top: 10px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header-controls > div {display: flex; gap: 8px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header-controls button,.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests button {width: auto; min-height: 36px; border: 1px solid var(--vsp-line); border-radius: 5px; background: #0b1716a8; font-size: 11px; padding: 7px 12px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-sheet-label {color: var(--vsp-gold); font-size: 9px; text-transform: uppercase; letter-spacing: .14em}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity {padding: 108px 28px 20px; text-align: center}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-avatar {display: block; width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--vsp-gold); border-radius: 50%; margin: 0 auto 10px; cursor: pointer}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-name-line {display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-name {min-width: 0; margin: 0; border: 0; font: 400 clamp(30px,5.5cqw,52px)/1.1 'Vesper Serif',Georgia,serif !important; overflow-wrap: anywhere; color: var(--vsp-text); text-shadow: none; letter-spacing: .01em}
+.dnd5e2.sheet.actor.character.vesper-character-sheet input.vsp-name {width: min(620px,80%); height: auto; text-align: center; background: #ffffff08; border: 1px solid var(--vsp-line); padding: 3px 8px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration {position: static; width: auto; height: auto; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 8px; padding: 8px 12px; border: 1px solid var(--vsp-line); border-radius: 24px; background: #0b1716a8; color: var(--vsp-muted); filter: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration i {font-size: 24px; color: inherit}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration svg {width: 25px; height: 25px; fill: currentColor; stroke: currentColor; stroke-width: 1.2}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration[aria-pressed=false] svg {fill: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration span {font-size: 10px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration[aria-pressed=true] {color: var(--vsp-gold); border-color: var(--vsp-gold); box-shadow: 0 0 16px #cdbb8818}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration[aria-pressed=false] i {-webkit-text-stroke: 1px var(--vsp-muted); color: transparent}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity-meta {display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 12px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity-meta p {margin: 0; color: var(--vsp-gold); font: 600 9px/1.6 'Vesper Sans',sans-serif; letter-spacing: .12em; text-transform: uppercase}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-initiative {display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 36px; width: auto; padding: 4px 11px; border: 1px solid var(--vsp-line); border-radius: 5px; background: #0b171680; color: var(--vsp-gold)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-initiative span {font-size: 9px; text-transform: uppercase; letter-spacing: .04em}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-initiative strong {font: 400 24px/1.2 'Vesper Sans',sans-serif}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 28px; border-top: 1px solid var(--vsp-line); padding-top: 14px; gap: 16px; text-align: center}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats > div {position: relative; min-width: 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats > div+div {border-left: 1px solid var(--vsp-line)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats > div > span,.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp > label {display: block; color: var(--vsp-muted); font: 400 10px/1.6 'Vesper Sans',sans-serif}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats strong {display: block; font: 400 28px/1.4 'Vesper Sans',sans-serif; margin-top: 3px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats strong small {font-size: 14px; color: var(--vsp-muted)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-value {display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 3px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-value input {width: 65px; height: 42px; font-size: 28px; padding: 1px 5px; text-align: center; border-color: var(--vsp-gold)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-value small {font-size: 14px; white-space: nowrap}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-bar {height: 4px; background: #cdbb8822; margin: 6px 12px; border-radius: 4px; overflow: hidden}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-bar > span {display: block; height: 100%; background: #a6bf83}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-temp {display: flex !important; justify-content: center; align-items: center; gap: 6px; font-size: 9px !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-temp input {width: 48px; height: 26px; padding: 1px 5px; font-size: 12px; text-align: center}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats .vsp-proficiency {font-size: 9px; margin-top: 4px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats button {width: 28px; height: 28px; padding: 2px; margin: 2px 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests {display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 24px 12px; min-height: 24px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests button {min-height: 32px; font-size: 10px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests small {font-size: 9px; color: var(--vsp-muted)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs {position: static; inset: auto; display: flex; flex-direction: row; flex: 0 0 auto; width: 100%; gap: 6px; padding: 0 18px; margin: 0; overflow-x: auto; border: 0; border-block: 1px solid var(--vsp-line); background: var(--vsp-bg); scrollbar-width: thin; z-index: 1}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs .item {position: relative; flex: 0 0 auto; min-height: 46px; width: auto; height: auto; padding: 14px 12px; border: 0; border-radius: 0; font: 600 10px/1.5 'Vesper Sans',sans-serif; color: var(--vsp-muted); background: transparent; text-shadow: none; white-space: nowrap; text-transform: uppercase; box-shadow: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs .item.active {color: var(--vsp-gold); border-bottom: 2px solid var(--vsp-gold)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs .item::before,.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs .item::after {display: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores {position: static !important; flex: 0 0 auto; inset: auto !important; width: auto !important; height: auto !important; transform: none !important; margin: 16px 28px 0; padding: 0; container-type: normal; pointer-events: auto}
+.dnd5e2.sheet.actor.character.vesper-character-sheet:not(.tab-details) .ability-scores {display: none !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .rows {display: block; position: static; transform: none; padding: 0 !important; width: 100% !important; margin: 0 !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .rows > div {display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px; position: static; margin: 0; transform: none; padding: 0; min-height: 0; width: 100%}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .rows > div:not(:has(.ability-score)) {display: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .ability-score {position: static; display: flex; flex-direction: column; justify-content: center; gap: 5px; width: auto; height: auto; min-height: 82px; margin: 0; padding: 8px 4px; background: #0b171633; border: 1px solid var(--vsp-line); border-radius: 6px; transform: none !important; filter: none; text-align: center}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores :is(.ability-score,.score,.mod)::before,.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores :is(.ability-score,.score,.mod)::after {display: none !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores :is(.label,.mod,.score) {position: static !important; width: auto !important; height: auto !important; inset: auto !important; transform: none !important; background: none !important; padding: 0; margin: 0; text-align: center; text-shadow: none; border: 0; color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .label {font-size: 10px; color: var(--vsp-muted)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .mod {font: 400 25px/1.2 'Vesper Sans',sans-serif !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .score {font: 400 12px/1.2 'Vesper Sans',sans-serif !important; color: var(--vsp-gold)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores input {width: 60px; max-width: 100%; font-size: 16px; height: 30px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body {flex: 1; min-height: 0; border: 0; border-radius: 0; background: var(--vsp-bg) !important; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--vsp-line) transparent}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .main-content {position: static; display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 22px; overflow: visible; padding: 22px 28px; min-width: 0; transition: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .tab-body {padding: 0 !important; margin: 0 !important; min-width: 0; overflow: visible; background: transparent !important; border: 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .tab-body > .tab {padding: 0; min-width: 0; background: transparent !important; gap: 18px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .tab-body > .tab:not(.active) {display: none !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .tab-body > .tab[data-tab=details].active {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body :is(.left,.right,.top,.bottom) {min-width: 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet:not(.tab-details) .sheet-body .main-content {grid-template-columns: minmax(0,1fr)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet:not(.tab-details) .sidebar {display: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar {margin: 0 !important; width: auto; min-width: 0; gap: 20px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar :is(.portrait,.sidebar-collapser,.lozenges,.ac-badge) {display: none !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .card {background: #ffffff03 !important; border: 1px solid var(--vsp-line); box-shadow: none; padding: 12px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .stats {background: transparent !important; padding: 0}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .stats > .top {justify-content: center}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .favorites h3 {border-bottom: 1px solid var(--vsp-line); padding-bottom: 9px; font-size: 23px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .favorites .title {font-size: 12px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sidebar .favorites .subtitle {font-size: 10px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box {background: transparent; border: 0; box-shadow: none; padding: 0; margin-bottom: 20px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box::before,.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box::after {display: none}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box h3 {font-size: 23px; padding-bottom: 10px; border-bottom: 1px solid var(--vsp-line); margin: 0 0 10px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box h3 span {font: inherit !important; text-transform: none; color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box h3 .roboto-upper {font-family: 'Vesper Serif',Georgia,serif !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box li {min-height: 36px; border-bottom: 1px solid #ffffff0a; gap: 6px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box :is(.bonus,.name,.ability,.passive) {font-size: 11px !important; color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet filigree-box .passive {color: var(--vsp-muted)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .pill-lg {background: #ffffff03 !important; color: var(--vsp-text); border: 1px solid var(--vsp-line); border-radius: 5px; box-shadow: none; padding: 7px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .pill-lg .title {font-size: 11px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .pill-lg .gold-icon {width: 28px; height: 28px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body :is(.items-header,.items-section,.inventory-header,.pills,.form-header) {border-color: var(--vsp-line); color: var(--vsp-text)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body :is(.items-header,.inventory-header,.form-header) {background: #ffffff07}
+.dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .meter {background-color: #ffffff08; border-color: var(--vsp-line)}
+.dnd5e2.sheet.actor.character.vesper-character-sheet.editable .vsp-identity {padding-top: 30px; padding-bottom: 14px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet.editable .vsp-name {font-size: 34px !important}
+.dnd5e2.sheet.actor.character.vesper-character-sheet.editable .vsp-hero-art {filter: blur(8px) brightness(.5); height: 200px}
+.dnd5e2.sheet.actor.character.vesper-character-sheet.locked .vsp-hp-value input {border-color: transparent; background: transparent}
+@container (max-width: 700px) {
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity {padding-top: 90px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration span {display: none}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-inspiration {padding: 6px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header-controls {left: 15px; right: 15px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-header-controls button {font-size: 10px; padding: 6px 8px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-name-line {gap: 9px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats {margin: 0 18px; gap: 8px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats > div > span,.dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp > label {font-size: 9px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-value input {width: 52px; font-size: 24px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-value small {font-size: 12px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats strong {font-size: 24px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-temp {flex-wrap: wrap; gap: 3px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-hp-temp input {height: 32px; font-size: 16px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs {padding-inline: 8px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-tabs.tabs .item {font-size: 9px; padding-inline: 10px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores {margin: 12px 18px 0}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .rows > div {gap: 5px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .ability-score {min-height: 72px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .ability-scores .mod {font-size: 22px !important}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .main-content {display: flex; flex-direction: column-reverse; gap: 22px; padding: 18px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .tab-body > .tab[data-tab=details].active {grid-template-columns: minmax(0,1fr)}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body .sidebar {width: 100%}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-core-stats input {min-height: 32px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .sheet-body input {font-size: 16px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity-meta {gap: 8px; margin-top: 9px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity-meta p {font-size: 8px; letter-spacing: .06em}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests {padding: 7px 12px; gap: 6px; flex-wrap: wrap}
+}
+@media (max-height: 760px) {
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-identity {padding-top: 48px; padding-bottom: 12px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-name {font-size: 34px !important}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-avatar {display: none}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet.editable .vsp-identity {padding-top: 48px}
+  .dnd5e2.sheet.actor.character.vesper-character-sheet .vsp-rests button {min-height: 28px; padding-block: 3px}
+}
+@media (prefers-reduced-motion: reduce) {.dnd5e2.sheet.actor.character.vesper-character-sheet * {animation: none !important; transition: none !important}}

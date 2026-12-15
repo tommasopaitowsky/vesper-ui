@@ -19,9 +19,10 @@ if args.repository:
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repository):
         parser.error("--repository must be OWNER/REPO")
     repository_url = f"https://github.com/{args.repository}"
+    manifest_path = f"download/v{manifest['version']}/module.json" if "-" in manifest["version"] else "latest/download/module.json"
     manifest.update({
         "url": repository_url,
-        "manifest": f"{repository_url}/releases/latest/download/module.json",
+        "manifest": f"{repository_url}/releases/{manifest_path}",
         "download": f"{repository_url}/releases/download/v{manifest['version']}/{manifest['id']}-{manifest['version']}.zip",
         "bugs": f"{repository_url}/issues"
     })

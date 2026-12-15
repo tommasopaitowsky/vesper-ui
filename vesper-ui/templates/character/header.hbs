@@ -1,0 +1,62 @@
+<header class="vsp-header">
+    {{#if vesper.portrait.isVideo}}
+    <video class="vsp-hero-art" src="{{vesper.portrait.src}}" autoplay muted loop playsinline aria-hidden="true"></video>
+    {{else}}
+    <img class="vsp-hero-art" src="{{vesper.portrait.src}}" alt="">
+    {{/if}}
+    <div class="vsp-header-controls">
+        <span class="vsp-sheet-label">Vesper · alpha</span>
+        <div>
+            {{#if vesper.canEdit}}
+            <button type="button" class="always-interactive" data-action="changeMode" aria-label="{{vesper.editLabel}}">
+                <i class="fas fa-pen" inert></i> {{vesper.editLabel}}
+            </button>
+            {{/if}}
+            <button type="button" class="always-interactive" data-action="vesperLegacy">Legacy <i class="fas fa-arrow-up-right-from-square" inert></i></button>
+        </div>
+    </div>
+    <div class="vsp-identity">
+        {{#if editable}}
+        <img class="vsp-avatar" src="{{vesper.portrait.src}}" alt="{{actor.name}}" data-action="{{vesper.portrait.action}}" data-edit="{{vesper.portrait.path}}" data-type="{{vesper.portrait.type}}">
+        {{/if}}
+        <div class="vsp-name-line">
+            {{#if editable}}
+            <input type="text" name="name" class="vsp-name" value="{{actor._source.name}}" aria-label="{{localize 'Name'}}">
+            {{else}}
+            <h1 class="vsp-name">{{actor.name}}</h1>
+            {{/if}}
+            <button type="button" class="vsp-inspiration" data-action="toggleInspiration" aria-label="{{localize 'DND5E.Inspiration'}}"
+                aria-pressed="{{system.attributes.inspiration}}" {{disabled (not vesper.canEdit)}}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3L2.8 9.5l6.4-.9Z"/></svg><span>{{localize "DND5E.Inspiration"}}</span>
+            </button>
+        </div>
+        <div class="vsp-identity-meta">
+            <p>{{vesper.species}}{{#if vesper.species}} · {{/if}}{{labels.class}} · {{localize "DND5E.LevelNumber" level=system.details.level}}</p>
+            <button type="button" class="vsp-initiative {{rollableClass}}" data-action="roll" data-type="initiative">
+                <span>{{localize "DND5E.Initiative"}}</span><strong>{{dnd5e-formatModifier system.attributes.init.total}}</strong>
+            </button>
+            {{#if editable}}
+            <button type="button" data-action="showConfiguration" data-config="initiative" aria-label="{{localize 'DND5E.InitiativeConfig'}}"><i class="fas fa-cog" inert></i></button>
+            {{/if}}
+        </div>
+    </div>
+    <div class="vsp-core-stats">
+        <div><span>{{localize "DND5E.ArmorClass"}}</span><strong data-attribution="attributes.ac">{{system.attributes.ac.value}}</strong>
+            {{#if editable}}<button type="button" data-action="showConfiguration" data-config="armorClass" aria-label="{{localize 'DND5E.ARMORCLASS.Action.Configure'}}"><i class="fas fa-cog" inert></i></button>{{/if}}
+        </div>
+        <div class="vsp-hp"><label>{{localize "DND5E.HitPoints"}}
+            <span class="vsp-hp-value"><input type="number" class="always-interactive" data-vesper-hp="value" inputmode="numeric" min="0" max="{{vesper.maxHp}}" step="1" value="{{system.attributes.hp.value}}" {{disabled (not vesper.canEdit)}} {{#unless vesper.canEdit}}readonly{{/unless}}><small>/ {{vesper.maxHp}}</small></span>
+            </label><div class="vsp-hp-bar"><span style="width:{{vesper.hpPercent}}%"></span></div>
+            <label class="vsp-hp-temp">{{localize "DND5E.HitPointsTempShort"}} <input type="number" class="always-interactive" data-vesper-hp="temp" inputmode="numeric" min="0" step="1" value="{{system.attributes.hp.temp}}" {{disabled (not vesper.canEdit)}} {{#unless vesper.canEdit}}readonly{{/unless}}></label>
+            {{#if editable}}<button type="button" data-action="showConfiguration" data-config="hitPoints" aria-label="{{localize 'DND5E.HitPointsConfig'}}"><i class="fas fa-cog" inert></i></button>{{/if}}
+        </div>
+        <div><span>{{localize "DND5E.Speed"}}</span><strong>{{vesper.speed}} <small>{{vesper.units}}</small></strong>
+            {{#if editable}}<button type="button" data-action="showConfiguration" data-config="movement" aria-label="{{localize 'DND5E.MOVEMENT.Action.Configure'}}"><i class="fas fa-cog" inert></i></button>{{/if}}
+            <span class="vsp-proficiency">{{localize "DND5E.Proficiency"}} {{dnd5e-formatModifier system.attributes.prof}}</span>
+        </div>
+    </div>
+    <div class="vsp-rests">
+        {{#if showRests}}{{#each CONFIG.restTypes}}<button type="button" data-action="rest" data-type="{{@key}}"><i class="{{icon}}" inert></i> {{localize label}}</button>{{/each}}{{/if}}
+        {{#if editable}}<small>{{localize "VESPER.CharacterAutoSave"}}</small>{{/if}}
+    </div>
+</header>

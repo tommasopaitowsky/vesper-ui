@@ -1,6 +1,6 @@
 # Vesper
 
-Modulo di interfaccia per Foundry VTT 14 e anteprima interattiva del suo stile. Versione corrente: **0.12.1**. Compatibilità dichiarata: **verified 14**.
+Modulo di interfaccia per Foundry VTT 14 e anteprima interattiva del suo stile. Versione alpha: **1.0.0-alpha.1**. Release stabile: **0.12.1**. Compatibilità dichiarata: **verified 14**.
 
 - `vesper-ui/`: sorgente del modulo, pronto per `Data/modules/vesper-ui`.
 - `index.html`, `preview/`: anteprima con dati dimostrativi; condivide i componenti del modulo.
@@ -13,13 +13,21 @@ Le istruzioni per il modulo e i limiti di compatibilità sono in [vesper-ui/READ
 
 Il workflow `.github/workflows/release.yml` pubblica lo ZIP e `module.json` quando viene inviato un tag, per esempio `v0.12.1`, corrispondente alla versione del modulo. Il manifest di installazione e aggiornamento resta all’indirizzo `https://github.com/tommasopaitowsky/vesper-ui/releases/latest/download/module.json`; lo ZIP punta alla release della versione esatta. Il repository e le release devono essere pubblici per il download senza login da Foundry.
 
-Per preparare gli stessi file localmente:
+I tag con una versione alpha producono una prerelease, con manifest fissato alla versione. Il canale `latest` stabile non viene aggiornato.
+
+Per preparare i file dell’alpha localmente:
 
 ```sh
-python3 build.py --repository tommasopaitowsky/vesper-ui --release-version 0.12.1
+python3 build.py --repository tommasopaitowsky/vesper-ui --release-version 1.0.0-alpha.1
 ```
 
 Il manifesto generato in `artifacts/module.json` è identico a quello contenuto nello ZIP. Gli URL derivano dal repository specificato; il workflow usa automaticamente il repository GitHub in cui viene eseguito. Per una nuova release aggiorna le versioni in `vesper-ui/module.json`, `vesper-ui/scripts/ui.mjs` e `package.json`, aggiorna `RELEASE_NOTES.md`, esegui i test e pubblica il tag corrispondente.
+
+## Nuove schede personaggio · alpha
+
+Le nuove schede usano la classe nativa D&D 5e 6.x del mondo, conservando attività, inventario, incantesimi, effetti e avanzamenti. Il GM abilita **Schede personaggio Vesper · alpha** nelle impostazioni del modulo; ogni utente può scegliere **La mia scheda personaggio → Vesper / Legacy**. PF attuali e temporanei sono modificabili dalla vista di gioco; il totale di iniziativa è nell’intestazione. Il mondo e il sistema gestiscono tiri, modifiche e permessi. L’editor nativo salva automaticamente nel mondo.
+
+Per il test in Foundry 14.371 usa il manifest `https://github.com/tommasopaitowsky/vesper-ui/releases/download/v1.0.0-alpha.1/module.json`. Il prototipo autonomo si trova in `/preview/character/` e usa soltanto dati dimostrativi nel browser. I test automatizzati e il confronto con template/CSS D&D 6.1.2 non sostituiscono il collaudo nel mondo.
 
 ## Anteprima e pacchetto
 

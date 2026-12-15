@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c1b">
+  <meta name="description" content="Prototipo navigabile delle nuove schede personaggio Vesper per D&D 5.5.">
+  <title>Vesper · Scheda personaggio · Demo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3 29 16 16 29 3 16Z%22 fill=%22%23101c1b%22 stroke=%22%23cdbb88%22 stroke-width=%222%22/%3E%3C/svg%3E">
+  <link rel="preload" href="/vesper-ui/assets/fonts/CormorantGaramond-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/vesper-ui/assets/fonts/Manrope-400.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./sheet.css">
+</head>
+<body>
+  <div class="world" aria-hidden="true"></div>
+  <header class="demo-bar">
+    <a class="brand" href="/" aria-label="Anteprima Vesper"><span class="sigil">◇</span><span>Vesper<small>LE CRONACHE DI ELDHOLLOW</small></span></a>
+    <span class="demo-badge"><span></span> Demo navigabile · D&D 5.5</span>
+    <nav class="demo-actions" aria-label="Comandi della demo">
+      <button class="icon-button" id="viewport-button" title="Prova la larghezza tablet" aria-label="Prova la larghezza tablet" aria-pressed="false"></button>
+      <button class="icon-button" id="settings-button" title="Impostazioni della demo" aria-label="Impostazioni della demo"></button>
+    </nav>
+  </header>
+  <main id="demo-main"></main>
+  <footer class="demo-footer">Prototipo con dati di esempio · le modifiche restano in questo browser</footer>
+  <dialog class="dialog settings-dialog" id="settings" aria-labelledby="settings-title">
+    <header class="dialog-heading"><div><p class="eyebrow">IL TUO TAVOLO</p><h2 id="settings-title">Impostazioni Vesper</h2></div><button class="icon-button" data-close-dialog aria-label="Chiudi impostazioni">×</button></header>
+    <div class="settings-tabs" role="tablist" aria-label="Impostazioni"><button type="button" role="tab" aria-selected="true" id="settings-sheets-tab" aria-controls="settings-sheets" data-settings-page="sheets">Schede</button><button type="button" role="tab" aria-selected="false" tabindex="-1" id="settings-demo-tab" aria-controls="settings-demo" data-settings-page="demo">Demo</button></div>
+    <section id="settings-sheets" role="tabpanel" aria-labelledby="settings-sheets-tab">
+      <p class="system-badge">Sistema rilevato: <strong>D&D 5.5</strong></p>
+      <div class="section-heading"><h3>Mondo</h3><small id="gm-only-label">Opzione del Game Master</small></div>
+      <label class="switch-row"><span>Abilita le schede Vesper<small>Rende disponibili le nuove schede in questo mondo.</small></span><input type="checkbox" id="world-enabled" role="switch"></label>
+      <div class="section-heading"><h3>La mia scheda</h3></div>
+      <div class="segmented" role="group" aria-label="La mia scheda"><button type="button" data-preference="legacy" aria-pressed="false">Legacy</button><button type="button" data-preference="vesper" aria-pressed="true">Vesper</button></div>
+      <p class="muted">Ogni giocatore sceglie la propria interfaccia. La scelta non modifica quella degli altri.</p>
+      <p id="world-disabled-note" class="notice" hidden>Il GM ha disabilitato le nuove schede: al momento si usa Legacy.</p>
+    </section>
+    <section id="settings-demo" role="tabpanel" aria-labelledby="settings-demo-tab" hidden>
+      <div class="section-heading"><h3>Profilo di prova</h3></div>
+      <label class="field"><span>Prova i permessi</span><select id="demo-role"><option value="gm">Game Master</option><option value="player">Giocatore proprietario</option><option value="observer">Osservatore · sola lettura</option></select></label>
+      <p class="muted">Questo selettore simula i ruoli nella demo. Nel modulo i permessi saranno quelli del mondo Foundry.</p>
+      <div class="section-heading"><h3>Riparti da Elara</h3></div>
+      <p class="muted">Ripristina i dati di esempio e le preferenze di questa demo.</p>
+      <button type="button" class="button" id="reset-demo">Ripristina demo</button>
+    </section>
+    <footer class="dialog-footer"><button class="button primary" data-close-dialog>Fine</button></footer>
+  </dialog>
+  <dialog class="dialog detail-dialog" id="detail" aria-labelledby="detail-title"><header class="dialog-heading"><div><p class="eyebrow" id="detail-eyebrow">D&D 5.5 · DEMO</p><h2 id="detail-title"></h2></div><button class="icon-button" data-close-dialog aria-label="Chiudi dettagli">×</button></header><div id="detail-body"></div><footer class="dialog-footer" id="detail-actions"></footer></dialog>
+  <dialog class="dialog confirm-dialog" id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title">Annullare le modifiche?</h2><p class="muted">La bozza non salvata verrà scartata.</p><footer class="dialog-footer"><button class="button" value="stay">Continua a modificare</button><button class="button primary" value="discard">Scarta bozza</button></footer></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="notice">Attiva JavaScript per usare questa demo.</p></noscript>
+  <script type="module" src="./sheet.mjs"></script>
+</body>
+</html>

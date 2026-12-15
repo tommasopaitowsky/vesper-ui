@@ -1,0 +1,7 @@
+<nav class="vsp-tabs tabs" data-group="primary" aria-label="{{localize 'SHEETS.FormNavLabel'}}">
+    {{#each tabs}}
+    <a class="item control {{cssClass}}" data-action="tab" data-group="primary" data-tab="{{id}}" aria-current="{{#if active}}page{{else}}false{{/if}}">
+        <span>{{localize label}}</span>
+    </a>
+    {{/each}}
+</nav>

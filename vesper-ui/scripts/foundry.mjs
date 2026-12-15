@@ -22,6 +22,7 @@ import {createNativeTouch} from './touch-native.mjs';
 import {registerCharacterUnits} from './character-units.mjs';
 import {registerSenseUnits} from './sense-units.mjs';
 import {registerMovementUnits} from './movement-units.mjs';
+import {registerCharacterSheets} from './character-sheets.mjs';
 
 const ID = 'vesper-ui';
 let hud;
@@ -497,6 +498,7 @@ async function mount() {
 
 Hooks.once('init', () => {
   const register = (key, data) => game.settings.register(ID, key, data);
+  registerCharacterSheets({game,hooks:Hooks,config:CONFIG,register});
   registerCharacterUnits({game,config:CONFIG,register});
   registerSenseUnits({game,hooks:Hooks,config:CONFIG,register});
   registerMovementUnits({game,hooks:Hooks,config:CONFIG,grid:()=>globalThis.canvas?.grid,register});
